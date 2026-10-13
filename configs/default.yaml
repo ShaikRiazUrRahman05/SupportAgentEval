@@ -20,3 +20,20 @@ language:
 
 split:
   train_fraction: 0.8          # oldest 80% by opening time = retrieval index + training data
+
+intents:
+  sample_size: 8000            # training cases shared by every discovery method
+  sample_file: data/processed/intent_sample.parquet
+  exclude_partial_replies: false
+  tfidf:
+    n_topics: 20               # deliberately more than the final 8-12: easier to merge than to split
+    min_df: 5
+    max_df: 0.4
+  embed:
+    model: sentence-transformers/all-MiniLM-L6-v2
+    umap_neighbors: 15
+    umap_components: 10
+    hdbscan_min_cluster_size: 60
+    kmeans_k: 20
+  out_dir: data/processed/intents
+  report: docs/intent_discovery.md

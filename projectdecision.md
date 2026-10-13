@@ -156,9 +156,113 @@ Also measured: median opening 19 words; median brand reply delay 11.6 minutes; 1
 ### 21. Tests
 9 unit tests pass (`make test`): cleaning, sign-offs and part markers, PII masking including real-data examples, short numbers kept, case building, mid-thread exclusion, anonymised handles.
 
+### 22. Phase 1 reproduced on your Mac (You)
+```
+mv ~/Downloads/phase1_repo.zip .
+unzip -o phase1_repo.zip && rm phase1_repo.zip
+rm extract_brand.py
+make setup                     # installed pyarrow 26.0.0, PyYAML 6.0.3, fast-langdetect 1.0.1, pytest 9.1.1
+pip install --upgrade pip      # 26.2 -> 26.2.1
+make data                      # 58,801 usable / 47,052 train / 11,749 held-out: identical to entry 20
+make test                      # 9 passed
+```
+Gotcha: pasting `make data   # ~30 s` into zsh fails with "not enough directory stack entries", because zsh doesn't treat `#` as a comment by default and reads `~30` as a directory-stack reference. Paste commands without the trailing comments.
+
+### 23. Repo named and pushed to GitHub (You)
+Name chosen: **SupportAgentEval** (private for now; make public when finished). The local folder stays `TwitterAgent_Project`.
+```
+git init
+git add .
+git commit -m "Phase 1: data pipeline for AmazonHelp cases"
+git branch -M main
+git remote add origin https://github.com/<username>/SupportAgentEval.git
+git push -u origin main
+```
+
+---
+
+## 13 Oct 2026 — Phase 2a: intent discovery, hybrid (Claude)
+
+### 24. Hybrid discovery chosen (You)
+Claude's workspace can't download embedding models (Hugging Face is blocked there), so it proposed word-based topics only. You chose a **hybrid**: run both word-based and embedding methods on the same cases and compare them. Benefit: an intent that both methods find is robust; one that only one method finds needs a closer look.
+
+### 25. Shared sample
+8,000 training cases drawn with seed 42, saved to `data/processed/intent_sample.parquet`. Every method reads this file, so groupings can be compared case by case. Only training cases are used, never the held-out pool.
+
+### 26. Method 1: TF-IDF + NMF topics (`src/intents/discover_tfidf.py`, run here)
+Unigrams and bigrams, English plus brand-specific stopwords ("amazon", "help", "please"…), 20 topics: deliberately more than the final 8–12, because merging is easier than splitting. Each case goes to its strongest topic. Runs in about 7 seconds.
+First look: Prime membership, worst customer service, cancel order, delivered-but-not-received, delivery date missed, refund waiting, package lost, account hacked/locked, wrong item, wasteful packaging, Prime shipping fees, pay balance/cashback. One large mixed topic (T12: app, Echo, Kindle, Alexa, 13% of cases) is where embeddings should help most.
+
+### 27. Methods 2 and 3: embeddings (`src/intents/discover_embed.py`, runs on your Mac)
+`all-MiniLM-L6-v2` sentence embeddings (Reimers & Gurevych, 2019), then:
+- **KMeans**, k = 20: a full partition, like-for-like with NMF.
+- **UMAP (10 dims) + HDBSCAN**: the BERTopic recipe (Grootendorst, 2022), leaving outliers unassigned. Uses scikit-learn's built-in HDBSCAN, to avoid compiling the separate `hdbscan` package on a Mac.
+An `--encoder lsa` option swaps in TF-IDF + SVD vectors so the code path could be tested here without the model. Those test results were deleted and are never used.
+
+### 28. Comparison step (`src/intents/compare.py`)
+- Agreement scores: ARI and NMI between NMF and each embedding method.
+- For each word-based topic, the embedding cluster holding most of its cases. Verdict: **robust** if ≥ 50% of the topic lands in one cluster, **partial** if ≥ 30%, otherwise **method-specific**. "Inside a broader cluster" is noted when that cluster also holds other topics, which hints at a merge.
+- Fix made during testing: the first version also required the topic to make up 50% of the cluster, which wrongly called topics method-specific when the embeddings simply grouped more coarsely.
+- Embedding clusters that no topic matched are listed separately.
+- Outputs: `docs/intent_discovery.md` (report with real examples) and `docs/intent_naming_sheet.csv` (for you to fill in).
+- Topic words for every method are computed the same way: class-based TF-IDF (c-TF-IDF, from BERTopic).
+
+### 29. Tests and tooling
+3 new tests (12 total): text preparation, overlap/verdict logic, topic-word extraction. New Makefile targets: `intents-tfidf`, `intents-embed`, `intents-report`, `intents` (all three). Requirements added: scikit-learn, umap-learn, sentence-transformers 5.x (pinned below 6 to stay on a known API).
+
+---
+
+## 13 Oct 2026 — Phase 2b: intent taxonomy locked
+
+### 30. Embedding discovery run on your Mac (You)
+```
+mv ~/Downloads/phase2a_repo.zip .
+unzip -o phase2a_repo.zip
+rm phase2a_repo.zip
+make setup
+make test
+make intents
+zip -r phase2_results.zip docs/intent_discovery.md docs/intent_naming_sheet.csv data/processed/intents
+```
+- `make setup` installed torch 2.14.1, sentence-transformers 5.7.0, transformers 5.19.0, scikit-learn 1.9.1, umap-learn 0.5.12.
+- 12 tests passed. MiniLM downloaded and embedded 8,000 messages in 19 s.
+- KMeans: 20 clusters. HDBSCAN: 24 clusters, with 2,223 messages (28%) unassigned.
+- Agreement: ARI 0.10 / NMI 0.23 (NMF vs KMeans); ARI 0.10 / NMI 0.27 (NMF vs HDBSCAN).
+- Two harmless library warnings (UMAP `n_jobs`, HDBSCAN `copy`).
+
+### 31. Discovery results reviewed (Claude)
+**Finding:** neither method finds intents directly.
+- Word topics group by surface words: T9 "time", T8 "ordered", T13 "received".
+- Embeddings group by product or region: Kindle, Echo/Alexa, Fire TV, Prime Video seasons, Xbox pre-orders, Indian mobile purchases, Amazon India complaints.
+- The two agree on the clean topics: Prime membership, account hacked/locked, refunds, worst-service complaints, wasteful packaging, delivered-but-missing.
+- That explains the low ARI. **Conclusion:** the taxonomy is a human design of customer *needs*, with cluster evidence recorded for each intent. This goes in the report.
+
+### 32. Taxonomy size: 12 proposed, 15 chosen (You + Claude)
+Claude proposed 12 intents + `other`. You asked for 15 to reduce failures. Claude noted that more intents usually means more confusion between neighbours and fewer golden cases per intent (about 13 each at 200 cases), but better coverage and routing. The three additions were accepted because each changes the reply or the escalation:
+- `courier_conduct`: driver behaviour, always escalated;
+- `praise_thanks`: thanks with nothing outstanding, so it isn't pushed into `other` and towards escalation;
+- `promotion_offer`: cashback, contests and offers, frequent in the Black Friday held-out week.
+
+**Locked: 15 intents + `other`, taxonomy v1.**
+
+### 33. Taxonomy frozen and labelling guide written (Claude)
+- `src/intents/taxonomy.yaml`: the 16 ids with definition, default route (a first instinct only) and cluster evidence. Header says it is frozen; changes need a version bump and a log entry.
+- `docs/labelling_guide.md`: four rules (need over mood; one primary intent, others go in `secondary_intent`; unclear → `other`; sarcasm counts as what it means), a precedence table for nine common overlaps, and two real examples plus one near-miss per intent.
+- Every example is a real **training** message; the held-out pool was not looked at.
+- Near-misses found while searching:
+    - *"Thanks Amazon Prime got charging me £7.99…"* → billing (sarcasm);
+    - *"Thank you for cancelling my order… please refund"* → refund;
+    - *"cancel prime at this rate"* over late deliveries → delivery.
+- `docs/intent_naming_sheet.csv`: each discovery group mapped to its intent, with notes. T9 maps to no single intent.
+- `docs/intent_discovery.md`: the real MiniLM report from your Mac, now committed.
+- New tests in `tests/test_taxonomy.py` (14 total): the taxonomy has 16 unique ids ending in `other`, and the guide has a section for every intent.
+
+### 34. Coverage check, planned
+`other` must stay under about 15%. This is measured when the dev set is labelled; if it's higher, the taxonomy gets one revision (v2) **before** the golden set is labelled.
+
 ---
 
 ## Next
 
-- **You:** unzip the repo into `TwitterAgent_Project`, run `make setup`, `make data`, `make test`, and check your numbers match entry 20. Then `git init` and make the first commit (see the chat for exact commands).
-- **Claude:** Phase 2 starts with intent discovery (embeddings + clustering) on the training cases. You then name and merge clusters into the final 8–12 intents.
+- **You:** read `docs/labelling_guide.md` closely; it is what you'll label against. Commit and push Phase 2.
+- **Claude:** Phase 3 starts with the golden and dev sets: sampling script and a small Streamlit labelling app.

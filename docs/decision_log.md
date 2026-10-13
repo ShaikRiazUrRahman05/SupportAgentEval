@@ -14,9 +14,14 @@ The full chronological history (commands, files, fixes) is in `../projectdecisio
 7. **PII masked with typed placeholders; short numbers kept.** Emails, order ids, cards, phones and long digit runs become `<EMAIL>`, `<ORDER_ID>` and so on; "40 seconds" or "3 days late" stay, because they carry meaning. Customer first names used by agents are **not** masked (needs NER; first names on public tweets): a known gap.
 8. **Agent sign-off initials removed from reply text, kept as a flag.** 97% of replies end with initials like `^SC`. They identify individual agents and would teach the drafter to invent initials.
 
+9. **Hybrid intent discovery: word topics and embeddings must agree.** TF-IDF + NMF and MiniLM embeddings (KMeans, UMAP + HDBSCAN) run on the same 8,000 training cases; a candidate intent is trusted when both methods group its cases together. This guards against intents that are artefacts of one method, such as word topics splitting synonyms or embedding clusters grouping by tone instead of problem.
+10. **Over-cluster, then merge by hand.** 20 groups per method for a final 8–12 intents: merging two clear groups is easy, but splitting a mixed one means starting over.
+11. **The taxonomy is designed around customer needs, with cluster evidence, not read straight off a clustering.** Word topics grouped by surface words and embeddings by product or region (ARI 0.10 between them); only where they agreed were the groups intents. Each of the 16 intents in `src/intents/taxonomy.yaml` lists the clusters that support it.
+12. **15 intents + `other`, not 8–12.** Three extra intents (`courier_conduct`, `praise_thanks`, `promotion_offer`) each change the reply or the routing. The cost is about 13 golden cases per intent, so per-intent scores carry wide intervals; this is stated in the report.
+13. **Labelling rules written before labelling.** Need over mood; one primary intent; unclear → `other`; sarcasm counts as what it means; a precedence table for nine overlaps. Every example in the guide comes from training data only.
+
 ## Candidates from the plan and repo review (to confirm when built)
 
-- Intents discovered by clustering then edited by hand, not taken from Banking77.
 - Escalation as a written three-layer policy with reason codes; recall is the metric protected.
 - Escalation labelled per case, never derived from intent (anti-pattern seen in the reviewed repo).
 - README numbers generated from the results file and checked by a test.

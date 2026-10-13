@@ -1,0 +1,88 @@
+# Intent taxonomy v1 — FROZEN 13 Oct 2026.
+# Changing this file after the golden set is labelled invalidates the labels: bump the version and log it.
+# Derived from hybrid discovery (docs/intent_discovery.md); see docs/labelling_guide.md for examples and edge cases.
+#
+# default_route is a first instinct only. The escalation policy (Phase 3) decides per case,
+# and gold escalation labels are set per case, never derived from the intent.
+
+version: 1
+intents:
+  - id: delivery_late_or_missing
+    definition: Order not yet shipped, delayed, past its promised or guaranteed date, failed delivery attempt, or lost in transit.
+    default_route: auto
+    evidence: [T4, T6, T17, K10, K11, K13, H20, H23]
+
+  - id: delivered_not_received
+    definition: Tracking says delivered (or handed over / left with a neighbour) but the customer does not have it.
+    default_route: auto
+    evidence: [T3, T13, T19, H22]
+
+  - id: order_cancel_or_change
+    definition: Wants to cancel an order or change it (address, quantity, delivery slot), or asks about a cancellation Amazon made.
+    default_route: auto
+    evidence: [T2, H17]
+
+  - id: refund_or_return
+    definition: Wants to return an item, a return pickup has not happened, or a refund is missing, late or wrong.
+    default_route: escalate
+    evidence: [T5, T11, K9, H16]
+
+  - id: wrong_or_damaged_item
+    definition: Received the wrong item, a damaged or defective item, missing parts, or an item not as described.
+    default_route: auto
+    evidence: [T16, T11, H15, H18]
+
+  - id: billing_payment
+    definition: Unexpected, duplicate or unauthorised charge, failed payment, or a question about money taken (including Prime fees charged without consent).
+    default_route: escalate
+    evidence: [T14, H11]
+
+  - id: account_security
+    definition: Cannot sign in, password or verification problems, account locked, hacked, or suspicious activity on the account or saved card.
+    default_route: escalate
+    evidence: [T7, K19, H10]
+
+  - id: prime_membership
+    definition: Questions about Prime itself — benefits, trial, renewal, how to join or cancel — when no disputed charge is involved.
+    default_route: auto
+    evidence: [T0, K1, H12]
+
+  - id: device_app_support
+    definition: Something does not work in an Amazon app, website or device (Kindle, Echo/Alexa, Fire TV, Prime Video or Music playback).
+    default_route: auto
+    evidence: [T12, K4, K7, K14, K15, H1, H3, H4, H5]
+
+  - id: content_or_product_availability
+    definition: Whether or when a product, pre-order, show, season or feature will be available, in stock or released in a region.
+    default_route: auto
+    evidence: [K12, H0, H6, H7]
+
+  - id: courier_conduct
+    definition: Behaviour of a delivery driver or courier — rude, threw the package, false "attempted delivery", entered property, unsafe.
+    default_route: escalate
+    evidence: [T9, T17, H9]
+
+  - id: service_complaint
+    definition: Complaint about Amazon's customer service itself (no response, unhelpful or rude agents, no complaint number) or general dissatisfaction with no other fixable issue.
+    default_route: escalate
+    evidence: [T1, T15, K3, H14, H19]
+
+  - id: promotion_offer
+    definition: Cashback, coupon, promo code, contest, exchange offer or sale price not applied, not received, or asked about.
+    default_route: auto
+    evidence: [T14, K16, H11]
+
+  - id: packaging_or_feedback
+    definition: Feedback with nothing to fix for this customer — excessive or poor packaging, suggestions, product page errors.
+    default_route: auto
+    evidence: [T18, H21]
+
+  - id: praise_thanks
+    definition: Genuine thanks or praise with no outstanding request.
+    default_route: auto
+    evidence: [K16]
+
+  - id: other
+    definition: Too vague to tell the need ("please help", image only), off-topic, spam, or not addressed to Amazon support.
+    default_route: escalate
+    evidence: [K16, K17]
