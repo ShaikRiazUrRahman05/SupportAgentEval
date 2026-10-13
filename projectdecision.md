@@ -260,9 +260,65 @@ Claude proposed 12 intents + `other`. You asked for 15 to reduce failures. Claud
 ### 34. Coverage check, planned
 `other` must stay under about 15%. This is measured when the dev set is labelled; if it's higher, the taxonomy gets one revision (v2) **before** the golden set is labelled.
 
+### 35. Phase 2 pushed; README credits edited on GitHub (You)
+You edited the README Credits section on GitHub and removed the line crediting `JyotiS34/aabir-support-agent`. The push was then rejected because GitHub had a commit your laptop didn't (`8f9fa03 Updated credits section in README.md`). Fixed with:
+```
+git fetch
+git log --oneline main..origin/main
+git pull --rebase
+git push
+```
+Git merged both README edits without a conflict (pushed as `9acc64b`). Claude synced its copy of README to yours.
+**Rule agreed:** from Phase 3 on, Claude sends only new and changed files, and names any file that would overwrite one of yours.
+**Credit note:** nothing borrowed from that repo is in the code yet. If a borrowed idea is used later (rule signals passed into the escalation prompt, cost-weighted threshold picking, its failure list as hard-case seeds), the credit goes back in, because the brief requires citing borrowed ideas.
+
+---
+
+## 13 Oct 2026 — Phase 3a: escalation policy, golden/dev sampling, labelling app (Claude)
+
+### 36. Escalation policy written before labelling (`docs/escalation_policy.md`)
+The dataset has no escalation labels, so the written policy defines what "correct" means.
+- One-line rule: escalate when an automatic public reply could cost money, safety, the account or reputation, or when the need is unclear.
+- Seven reason codes, checked in order, first match wins: `legal_or_safety`, `account_security`, `money_dispute`, `conduct_complaint`, `repeat_contact`, `high_anger`, `unclear_need`; otherwise `none`.
+- Boundary rules: mild frustration is not anger; asking about money is not a dispute; `praise_thanks` never escalates; when unsure, escalate and tick `unsure`.
+- System-state reasons (`low_confidence`, `no_similar_case`, `draft_failed_checks`) were deliberately left out of the gold labels: they're router-only (Phase 4).
+- The intent's default route is explicitly **not** the answer, which avoids the reviewed repo's mistake of deriving escalation from intent.
+
+### 37. Golden and dev sampling (`src/golden/sample.py`, `make sample`)
+- **Pool:** held-out cases only (24 Nov – 3 Dec 2017), excluding 221 cases whose brand reply is a partial "1/2" tweet → 11,528 cases.
+- **Each set has three slices:**
+
+| Set | Stratified random | Risk-enriched | Hard | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Golden | 140 | 40 | 20 | 200 |
+| Dev | 70 | 20 | 10 | 100 |
+
+- **Stratified:** by word-topic (the same NMF model, refit and applied to the held-out pool), proportional to the pool with a floor of 3 per topic. Each case carries a weight, so results can be reweighted to natural traffic.
+- **Risk:** a keyword list (hacked, fraud, sue, charged twice, worst, all-caps…). 1,212 of the pool match. This is a **sampling device only**: the agent's escalation rules must be written independently, and recall is reported separately on the stratified slice, so the enrichment can't flatter the headline.
+- **Hard:** at most 6 words, mixed topics (purity < 0.35), or 4+ customer tweets in the thread. 4,344 match.
+- Golden is drawn first, then dev from what's left: no overlap. Near-duplicates (TF-IDF cosine ≥ 0.85) are skipped; none were found.
+- Each case gets a random display `order`, so the labeller never knows its slice.
+- The script refuses to resample once a set has labels.
+- Result: both sets cover all 21 topic groups (20 topics + unassigned).
+
+### 38. Labelling app (`app/label.py`, `make label`)
+- Streamlit, one case at a time.
+- Fields follow the labelling guide: intent, secondary intent, unclear, sentiment −2…+2, should_escalate, reason, unsure, ideal action, notes.
+- The brand's real reply is **hidden until you save**, so it can't anchor your label.
+- Labels are appended to `data/golden/<set>_v1_labels.jsonl`; the latest save per case wins. You can stop and resume, or jump back to fix a case.
+- The sidebar shows progress, the live `other` share against the 15% limit, and the escalation rate.
+- Relabel mode: a fixed 40 golden cases, shown without earlier labels, saved to a separate file, for the self-agreement κ.
+- Validation blocks: no intent; escalate with reason `none`; no-escalate with a reason; secondary equal to primary; empty ideal action.
+- **Bug found by a simulated session:** after saving, the app jumped to the next case, so the brand reply never showed. Fixed: it stays on the saved case until **Next**.
+- Label storage is in `src/golden/store.py`, separate from the UI so it can be tested.
+
+### 39. Tests: 20 total
+New: allocation (floor, total, capacity), all validation rules, append-only latest-wins storage, separate relabel file, fixed relabel sample, and the app rendering in dev and golden mode (Streamlit AppTest). `fit_nmf` was refactored out of `discover_tfidf.py` so sampling reuses the exact topic model; topic sizes are unchanged.
+
 ---
 
 ## Next
 
-- **You:** read `docs/labelling_guide.md` closely; it is what you'll label against. Commit and push Phase 2.
-- **Claude:** Phase 3 starts with the golden and dev sets: sampling script and a small Streamlit labelling app.
+- **You:** unzip Phase 3a, `make setup`, `make test`, `make sample` (check the summary matches entry 37), then `make label` and label the **dev** set first (100 cases).
+- **Coverage gate:** if `other` > 15% on dev, taxonomy v2 before golden labelling.
+- **Claude, in parallel:** Phase 4 agent code (LLM client with cache, classifier, retrieval, drafter, router) and baselines. Needs an API key (Groq free tier or Anthropic).

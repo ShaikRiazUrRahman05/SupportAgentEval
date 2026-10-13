@@ -8,3 +8,5 @@ pytest>=9,<10
 scikit-learn>=1.6,<2      # TF-IDF, NMF, KMeans, HDBSCAN, agreement metrics
 umap-learn>=0.5.7,<0.6
 sentence-transformers>=5.4,<6   # API-stable 5.x line; all-MiniLM-L6-v2 embeddings; installs PyTorch (CPU is fine)
+# Phase 3: labelling app
+streamlit>=1.40,<2

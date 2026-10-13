@@ -16,16 +16,23 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from src.intents.common import STOPWORDS, TOKEN_PATTERN, for_vectorizer, load_cfg, load_sample, save_assignments
 
 
-def run(cfg: dict) -> None:
-    sample = load_sample(cfg)
+def fit_nmf(cfg: dict, texts) -> tuple[TfidfVectorizer, NMF]:
+    """Fit the topic model. Deterministic for a given sample and seed; reused by golden sampling."""
     t = cfg["intents"]["tfidf"]
     vec = TfidfVectorizer(
         stop_words=STOPWORDS, token_pattern=TOKEN_PATTERN, ngram_range=(1, 2),
         min_df=t["min_df"], max_df=t["max_df"], sublinear_tf=True, preprocessor=for_vectorizer,
     )
-    X = vec.fit_transform(sample["customer_text"])
     nmf = NMF(n_components=t["n_topics"], init="nndsvd", random_state=cfg["seed"], max_iter=400)
-    W = nmf.fit_transform(X)
+    nmf.fit(vec.fit_transform(texts))
+    return vec, nmf
+
+
+def run(cfg: dict) -> None:
+    sample = load_sample(cfg)
+    t = cfg["intents"]["tfidf"]
+    vec, nmf = fit_nmf(cfg, sample["customer_text"])
+    W = nmf.transform(vec.transform(sample["customer_text"]))
     labels = W.argmax(axis=1)
     strength = W.max(axis=1)
     labels[strength == 0] = -1

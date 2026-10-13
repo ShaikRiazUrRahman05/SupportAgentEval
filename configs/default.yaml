@@ -37,3 +37,15 @@ intents:
     kmeans_k: 20
   out_dir: data/processed/intents
   report: docs/intent_discovery.md
+
+golden:
+  out_dir: data/golden
+  version: 1
+  # slices per set: stratified random by topic / risk-enriched / hard cases
+  golden: {stratified: 140, risk: 40, hard: 20, seed_offset: 1}
+  dev:    {stratified: 70,  risk: 20, hard: 10, seed_offset: 2}
+  min_per_topic: 3             # stratified slice floor, so small topics are present
+  near_duplicate_cosine: 0.85  # TF-IDF cosine above which a candidate counts as a near-duplicate
+  hard_max_tokens: 6           # "hard": very short openings...
+  hard_max_purity: 0.35        # ...or mixed messages (top topic holds < 35% of topic weight)
+  hard_min_customer_tweets: 4  # ...or long threads

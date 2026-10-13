@@ -19,11 +19,13 @@ The full chronological history (commands, files, fixes) is in `../projectdecisio
 11. **The taxonomy is designed around customer needs, with cluster evidence, not read straight off a clustering.** Word topics grouped by surface words and embeddings by product or region (ARI 0.10 between them); only where they agreed were the groups intents. Each of the 16 intents in `src/intents/taxonomy.yaml` lists the clusters that support it.
 12. **15 intents + `other`, not 8–12.** Three extra intents (`courier_conduct`, `praise_thanks`, `promotion_offer`) each change the reply or the routing. The cost is about 13 golden cases per intent, so per-intent scores carry wide intervals; this is stated in the report.
 13. **Labelling rules written before labelling.** Need over mood; one primary intent; unclear → `other`; sarcasm counts as what it means; a precedence table for nine overlaps. Every example in the guide comes from training data only.
+14. **Escalation policy written as a document before any labelling.** Seven ordered reason codes plus `none`, applied per case. The intent's default route is not the label, and system-state reasons (low confidence, no similar case) are not gold labels.
+15. **Golden set = 140 stratified + 40 risk-enriched + 20 hard, from the held-out pool only.** Pure random sampling would yield too few escalations to measure recall. Enrichment uses a keyword list that is *not* the agent's rule set; headline recall is also reported on the stratified slice alone and reweighted to natural traffic.
+16. **Labelling is blind.** The brand's real reply appears only after saving; the case's slice is never shown; model suggestions don't exist yet and will stay hidden. 40 golden cases are relabelled later for a self-agreement score.
 
 ## Candidates from the plan and repo review (to confirm when built)
 
-- Escalation as a written three-layer policy with reason codes; recall is the metric protected.
-- Escalation labelled per case, never derived from intent (anti-pattern seen in the reviewed repo).
+- Escalation router as three layers (rules, LLM flag, confidence gate); recall is the metric protected.
 - README numbers generated from the results file and checked by a test.
 - LLM failures counted as missing, never given default scores.
 - Judge from a different model than the drafter; rubric tuned on 20 human-rated cases, reported on 40 others.

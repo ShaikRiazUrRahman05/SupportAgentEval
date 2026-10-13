@@ -1,7 +1,7 @@
 # Run from the repo root with the virtual environment active:  source .venv/bin/activate
 PY ?= python
 
-.PHONY: setup data test profile clean intents intents-tfidf intents-embed intents-report
+.PHONY: setup data test profile clean intents intents-tfidf intents-embed intents-report sample label
 
 setup:            ## install pinned dependencies
 	$(PY) -m pip install -r requirements.txt
@@ -25,6 +25,12 @@ intents-report:   ## Phase 2: compare the methods -> docs/intent_discovery.md + 
 	$(PY) -m src.intents.compare
 
 intents: intents-tfidf intents-embed intents-report
+
+sample:           ## Phase 3: draw golden (200) and dev (100) sets from the held-out pool
+	$(PY) -m src.golden.sample
+
+label:            ## Phase 3: open the labelling app in your browser
+	$(PY) -m streamlit run app/label.py
 
 clean:            ## remove generated data (raw extracts are kept)
 	rm -rf data/processed/*

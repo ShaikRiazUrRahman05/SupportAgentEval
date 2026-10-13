@@ -1,0 +1,20 @@
+{
+  "pool_size": 11528,
+  "pool_risk": 1212,
+  "pool_hard": 4344,
+  "golden": {
+    "n": 200,
+    "stratified": 140,
+    "risk": 40,
+    "hard": 20,
+    "topics_covered": 21
+  },
+  "dev": {
+    "n": 100,
+    "stratified": 70,
+    "risk": 20,
+    "hard": 10,
+    "topics_covered": 21
+  },
+  "near_duplicates_skipped": 0
+}
