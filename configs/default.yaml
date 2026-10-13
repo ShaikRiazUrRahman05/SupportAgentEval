@@ -1,0 +1,22 @@
+# Single source of truth for paths, seeds and thresholds.
+# Every script reads this file; nothing is hard-coded elsewhere.
+
+brand: AmazonHelp
+seed: 42
+
+paths:
+  # The pipeline accepts either the .csv or the .csv.gz produced by scripts/extract_brand.py
+  raw_brand_csv: data/raw/twcs_AmazonHelp.csv
+  processed_dir: data/processed
+  data_report: docs/data_report.md
+
+cases:
+  max_opening_tweets: 5        # customer tweets merged into one opening message, at most
+  min_customer_tokens: 3       # shorter opening messages are dropped (e.g. "@AmazonHelp ??")
+
+language:
+  keep: en
+  min_score: 0.2               # chosen from samples: real English at 0.36-0.45, fr/de fragments below 0.2
+
+split:
+  train_fraction: 0.8          # oldest 80% by opening time = retrieval index + training data

@@ -1,0 +1,13 @@
+# data: raw extracts and generated files are never committed
+data/raw/
+data/processed/
+*.csv
+*.csv.gz
+# secrets
+.env
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store

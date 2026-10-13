@@ -1,0 +1,6 @@
+# Phase 1: data pipeline. Later phases add their dependencies here with a log entry.
+pandas>=3.0,<4
+pyarrow>=26,<27
+PyYAML>=6.0,<7
+fast-langdetect>=1.0,<2   # uses its bundled offline "lite" fastText model; no download
+pytest>=9,<10
