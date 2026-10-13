@@ -40,4 +40,4 @@ projectdecision.md     chronological log of everything done in this project
 
 - Dataset: Thought Vector, *Customer Support on Twitter*, Kaggle.
 - Language identification: fastText lid.176 (Joulin et al., 2016) via the `fast-langdetect` package.
-- Ideas adapted (no code) from [JyotiS34/aabir-support-agent](https://github.com/JyotiS34/aabir-support-agent) at commit 284a2c0, MIT licence: listed in `docs/decision_log.md` where used.
+
