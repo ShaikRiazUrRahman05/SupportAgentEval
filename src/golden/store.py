@@ -68,7 +68,7 @@ def validate(rec: dict, intents: list[str]) -> list[str]:
 
 def save(labels_path: Path, rec: dict, mode: str) -> dict:
     rec = {**rec, "mode": mode, "saved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-           "taxonomy_version": 1, "policy_version": 1}
+           "taxonomy_version": 1, "policy_version": "1.1"}
     labels_path.parent.mkdir(parents=True, exist_ok=True)
     with open(labels_path, "a") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")

@@ -79,20 +79,20 @@ with st.form(f"form_{mode}_{cid}"):
                              index=idx([""] + INTENTS, prev.get("secondary_intent")))
     unclear = st.checkbox("Unclear: can't tell what the customer needs", value=prev.get("unclear", False))
     sentiment = st.select_slider("Sentiment (−2 furious … +2 delighted)", SENTIMENTS,
-                                 value=prev.get("sentiment", 0))
+                                 value=prev.get("sentiment") if prev.get("sentiment") in SENTIMENTS else 0)
     c1, c2 = st.columns(2)
     escalate = c1.radio("Should escalate?", ["", "no", "yes"], index=idx(["", "no", "yes"], prev.get("should_escalate")),
                         horizontal=True)
     reason = c2.selectbox("Escalation reason", REASONS, index=idx(REASONS, prev.get("escalation_reason")))
     unsure = st.checkbox("Unsure about the escalation call", value=prev.get("unsure", False))
-    ideal = st.text_input("Ideal action: what a good reply must do (one line)", value=prev.get("ideal_action", ""))
-    notes = st.text_input("Notes (optional)", value=prev.get("notes", ""))
+    ideal = st.text_input("Ideal action: what a good reply must do (one line)", value=prev.get("ideal_action") or "")
+    notes = st.text_input("Notes (optional)", value=prev.get("notes") or "")
     submitted = st.form_submit_button("Save label", type="primary")
 
 if submitted:
     rec = {"case_id": cid, "intent": intent, "secondary_intent": secondary or None, "unclear": unclear,
            "sentiment": sentiment, "should_escalate": escalate, "escalation_reason": reason, "unsure": unsure,
-           "ideal_action": ideal.strip(), "notes": notes.strip() or None}
+           "ideal_action": (ideal or "").strip(), "notes": (notes or "").strip() or None}
     errs = validate(rec, INTENTS)
     if errs:
         for e in errs:

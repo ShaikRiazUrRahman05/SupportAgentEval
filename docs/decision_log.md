@@ -22,6 +22,7 @@ The full chronological history (commands, files, fixes) is in `../projectdecisio
 14. **Escalation policy written as a document before any labelling.** Seven ordered reason codes plus `none`, applied per case. The intent's default route is not the label, and system-state reasons (low confidence, no similar case) are not gold labels.
 15. **Golden set = 140 stratified + 40 risk-enriched + 20 hard, from the held-out pool only.** Pure random sampling would yield too few escalations to measure recall. Enrichment uses a keyword list that is *not* the agent's rule set; headline recall is also reported on the stratified slice alone and reweighted to natural traffic.
 16. **Labelling is blind.** The brand's real reply appears only after saving; the case's slice is never shown; model suggestions don't exist yet and will stay hidden. 40 golden cases are relabelled later for a self-agreement score.
+17. **Policy gaps found while labelling are fixed in the policy, not case by case.** Example: "marked delivered but not received" now always escalates as `money_dispute` (v1.1), and the one earlier dev label was corrected to match. The policy carries a change history, and each label records the policy version it was made under.
 
 ## Candidates from the plan and repo review (to confirm when built)
 

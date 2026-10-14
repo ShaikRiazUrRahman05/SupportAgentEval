@@ -315,6 +315,26 @@ The dataset has no escalation labels, so the written policy defines what "correc
 ### 39. Tests: 20 total
 New: allocation (floor, total, capacity), all validation rules, append-only latest-wins storage, separate relabel file, fixed relabel sample, and the app rendering in dev and golden mode (Streamlit AppTest). `fit_nmf` was refactored out of `discover_tfidf.py` so sampling reuses the exact topic model; topic sizes are unchanged.
 
+### 40. Sampling reproduced on your Mac; dev labelling started (You)
+`make sample` printed the same summary as entry 37, and the case-ID fingerprints matched exactly (golden `3ac1848c7425`, dev `6cc961408d9b`). **The whole pipeline, from raw data to sampled cases, gives identical results on two machines.**
+While labelling you noticed that openings often start mid-sentence (*"just delivered an item without any box…"*). Cleaning strips the leading @handles, which removes the sentence's subject ("@AmazonHelp just delivered…"). This is a known side-effect: read such cases as "Amazon…". Not changed, since it affects only readability.
+
+### 41. Bug: app crashed on case #3 with an empty Notes field (Claude)
+`AttributeError: 'NoneType' object has no attribute 'strip'`. This Streamlit version can return `None` instead of `""` for an untouched text box. **Fix:** treat `None` as empty for both text fields and when pre-filling a saved case. A regression check saved a case with `None` notes and reopened it without error. 20 tests pass. Labels already saved were not affected.
+
+### 42. Escalation policy v1.1: delivered-but-not-received always escalates (You)
+While labelling dev case #22 (*"notification says delivered… I've been home all day… where is it?"*) you wanted to escalate. Under v1 this matched #21, which you had labelled `no`, so a per-case "yes" would have made the two labels contradict each other. Two options were put to you:
+- **A:** keep the policy;
+- **B:** change it for all cases.
+
+**You chose B.** Policy v1.1 adds to `money_dispute`: *a paid order marked delivered that the customer says they never received* always escalates, even a calm first report, because the customer has paid for goods they don't have and it may be theft or a false scan. Late-but-not-delivered orders are unchanged.
+- `docs/escalation_policy.md`: updated, with a change-history table.
+- `src/golden/store.py`: new labels are tagged `policy_version: "1.1"`.
+- **Action:** dev case #21 relabelled to `yes` / `money_dispute` in the app.
+- No golden labels exist yet, so the golden set is labelled entirely under v1.1.
+
+**Lesson recorded:** labelling reveals policy gaps. Decide them once, write them down, and fix the earlier labels, rather than deciding per case.
+
 ---
 
 ## Next
