@@ -31,6 +31,7 @@ The full chronological history (commands, files, fixes) is in `../projectdecisio
 23. **The LLM gets the same written rules as the human labeller, extracted from the docs at run time.** Prompt and labels can't drift apart, and disagreements become real findings rather than mismatched instructions.
 24. **Zero-cost runs: Groq free tier, cache-friendly prompts, resumable runs.** Fixed instructions come first so the provider's prompt cache (free, and not counted toward rate limits) absorbs them; per-case content comes last. Runs stop cleanly at the daily quota and resume from the disk cache. The cost is wall-clock days, not money, which is stated in the README.
 25. **An automatic checker enforces the written rules on every label, but never proposes labels.** It catches rule violations (like "marked delivered" not escalated) while keeping the golden set the labeller's own judgement. It was validated on the dev set, where it found independently almost every problem from a manual review.
+26. **A sentiment gate for anger, adopted only after measuring both sides on dev.** The model scored the missed high-anger cases as very negative yet didn't flag them. Escalating at sentiment −2 raised dev recall from 83% to 94%, at a cost of 3 points of precision and 9 points of auto-handling. Thresholds are tuned on dev only, so golden is the honest measure.
 
 ## Candidates from the plan and repo review (to confirm when built)
 

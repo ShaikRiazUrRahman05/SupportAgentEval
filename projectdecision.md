@@ -444,6 +444,27 @@ All 100 dev cases labelled (some saved several times; the latest save counts).
 
 ---
 
+## 14 Oct 2026 — First agent run on dev, and the first tuning
+
+### 55. Smoke test exposed two bugs (Claude)
+- A draft whose LLM call failed was recorded as `draft_failed_checks`; now it is `llm_error`.
+- gpt-oss counts its reasoning toward `max_tokens`, so 700 ran out on 2 of 5 drafts. Fixed with `max_tokens: 1500` and `reasoning_effort: low`. The rerun had 0 errors.
+
+### 56. Agent on all 100 dev cases (You)
+- `make run-dev`: 100/100 cases, 0 errors, 329 live calls in about 19 minutes.
+- B2 stopped at 45/100 on Groq's **200K tokens/day** limit (the binding limit, not the 1K requests). It resumes tomorrow from the cache.
+- Against your dev labels: escalation **recall 83%** (43/52), **precision 86%**, intent accuracy **79/100**, auto-handled 50%.
+
+### 57. Miss analysis → sentiment gate (You + Claude)
+- 6 of the 9 missed escalations were `high_anger`: "absolutely useless… lies", "#worstserviceever", "Pathetic service".
+- In those 6, the model understood the case (confidence 4–5, similarity ≥ 0.65) and scored sentiment **−2** in 5 of them, yet didn't flag anger: it draws the line higher than the policy does. The confidence and similarity thresholds could not catch these.
+- Measured on dev before adopting: escalating at sentiment −2 takes recall **83% → 94%**, precision **86% → 83%**, auto-handled **50% → 41%**.
+- Adopted as a layer-3 gate (`anger_sentiment_max: -2`, agent only, not B2).
+- The other 3 misses (#80 masked-link scam question, #53 courier, #87 "past one week") are left for error analysis.
+- **The dev numbers are now tuned, so golden is the only honest measure.**
+
+---
+
 ## Next
 
 - **You:** apply the dev fixes, then label golden in sittings of about 50, running `make check-golden` after each.

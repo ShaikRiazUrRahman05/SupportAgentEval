@@ -1,0 +1,29 @@
+{
+  "system": "b2",
+  "set": "dev",
+  "n": 45,
+  "complete": false,
+  "seconds": 95.4,
+  "routes": {
+    "auto": 23,
+    "escalate": 22
+  },
+  "reasons": {
+    "none": 23,
+    "unclear_need": 5,
+    "account_security": 3,
+    "money_dispute": 4,
+    "repeat_contact": 5,
+    "conduct_complaint": 1,
+    "high_anger": 4
+  },
+  "cases_with_errors": 0,
+  "drafts_failing_checks": 0,
+  "llm": {
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "cache_hits": 46,
+    "live_calls": 46,
+    "errors": 0
+  }
+}

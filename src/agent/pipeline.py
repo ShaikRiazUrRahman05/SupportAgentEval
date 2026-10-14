@@ -8,7 +8,7 @@ Every system returns the same record shape, so the evaluation (Phase 5) treats t
 Router (agent): the case escalates if ANY layer fires; the reason recorded is the first that fired.
   layer 1  rules (src/agent/rules.py)        -> a policy reason
   layer 2  LLM assessment (classify step)     -> a policy reason
-  layer 3  confidence gate                    -> low_confidence | novel_issue | draft_failed_checks | llm_error
+  layer 3  gates                              -> llm_error | high_anger (sentiment) | low_confidence | novel_issue | draft_failed_checks
 Auto-handled replies get the automated sign-off; escalated cases get the holding reply now and the
 draft goes to a human (decision 18).
 """
@@ -90,8 +90,11 @@ def run_llm_system(case: dict, llm: LLMClient, cfg: dict, index: Index | None, s
         rec.update(route="escalate", reason_code=l1, reason_layer=1)
     elif cls and cls["llm_escalate"]:
         rec.update(route="escalate", reason_code=cls["llm_reason"], reason_layer=2)
-    elif cls is None:
+    elif cls is None or rec["draft"] is None:
         rec.update(route="escalate", reason_code="llm_error", reason_layer=3)
+    elif system == "agent" and cls["sentiment"] <= a.get("anger_sentiment_max", -3):
+        # tuned on dev: the model scored 5 of 6 missed high-anger cases at -2 yet didn't flag them
+        rec.update(route="escalate", reason_code="high_anger", reason_layer=3)
     elif system == "agent" and cls["intent_confidence"] <= a["low_confidence_max"]:
         rec.update(route="escalate", reason_code="low_confidence", reason_layer=3)
     elif system == "agent" and top_sim is not None and top_sim < a["retrieval"]["min_similarity"]:

@@ -58,7 +58,7 @@ llm:
     ollama: qwen3:8b            # only if you install Ollama; any local model name works
     anthropic: claude-haiku-5-5   # cheapest current Claude model for the agent; the judge model is set separately in Phase 5
   temperature: 0
-  max_tokens: 700
+  max_tokens: 1500            # includes gpt-oss reasoning tokens (700 ran out on 2 of 5 smoke drafts)
   cache_dir: cache/llm          # committed: lets anyone reproduce results without an API key
   min_interval_s: 2.1           # pause between live calls (Groq free tier rate limits)
   max_retries: 4
@@ -73,6 +73,7 @@ agent:
     index_dir: data/processed/index
   max_reply_chars: 280
   low_confidence_max: 2         # intent confidence (1-5) at or below this -> layer-3 escalation
+  anger_sentiment_max: -2       # sentiment (-2..2) at or below this -> escalate as high_anger (tuned on dev)
   ai_signoff: "^AI"
   holding_reply: "Sorry about this! A member of our team will look into it and get back to you shortly."
   outputs_dir: data/outputs

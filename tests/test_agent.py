@@ -146,3 +146,18 @@ def test_draft_system_prompt_is_identical_across_cases():
     from pathlib import Path
     a = Path("prompts/draft.md").read_text().format(voice=steps.VOICE, max_chars=280)
     assert "{examples}" not in Path("prompts/draft.md").read_text() and "past examples" in a
+
+
+def test_very_negative_sentiment_escalates_as_high_anger():
+    from unittest.mock import patch
+    import yaml
+    from src.agent import pipeline
+    cfg = yaml.safe_load(open("configs/default.yaml"))
+    cls = {"intent": "service_complaint", "secondary_intent": None, "unclear": False, "intent_confidence": 5,
+           "sentiment": -2, "rationale": "", "llm_escalate": False, "llm_reason": "none"}
+    with patch.object(pipeline.steps, "classify", return_value=cls), \
+         patch.object(pipeline.steps, "draft", return_value={"reply": "Sorry about this! Please reach us here: <URL>"}), \
+         patch.object(pipeline.steps, "check_draft", return_value=[]), \
+         patch.object(pipeline, "rule_reason", return_value=None):
+        rec = pipeline.run_llm_system({"case_id": "x", "customer_text": "Awful service"}, None, cfg, None, "agent")
+    assert rec["route"] == "escalate" and rec["reason_code"] == "high_anger" and rec["reason_layer"] == 3

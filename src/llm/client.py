@@ -161,11 +161,16 @@ class LLMClient:
             if not key:
                 raise LLMError("GROQ_API_KEY not set (put it in .env)")
             url = GROQ_URL if self.provider == "groq" else OLLAMA_URL
-            r = requests.post(url, timeout=300, headers={"Authorization": f"Bearer {key}"}, json={
+            body = {
                 "model": self.model, "temperature": self.temperature, "max_tokens": self.max_tokens,
                 "response_format": {"type": "json_object"},
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-            })
+            }
+            if "gpt-oss" in self.model:
+                # gpt-oss reasons before answering, and the reasoning counts toward max_tokens;
+                # at the default effort it could use up the budget before writing the JSON.
+                body["reasoning_effort"] = "low"
+            r = requests.post(url, timeout=300, headers={"Authorization": f"Bearer {key}"}, json=body)
             if r.status_code != 200:
                 raise LLMError(f"{self.provider} status {r.status_code}: {r.text[:300]}")
             return r.json()["choices"][0]["message"]["content"]
