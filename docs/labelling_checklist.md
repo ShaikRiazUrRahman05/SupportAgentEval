@@ -36,3 +36,31 @@ Use with `docs/labelling_guide.md` and `docs/escalation_policy.md`. Built from t
 - Sittings of about 50 cases. After each: `make check-golden`, fix every **ERROR**, look at each **WARN** (fix it, or keep it, tick Unsure and add a note), then commit.
 - A genuinely new kind of case the rules don't cover → stop, note it, and change the **policy** once for all cases. Never decide case by case.
 - `make check-golden` only enforces written rules; it never says what a label should be. The judgement stays yours.
+
+## Writing the ideal action
+
+It's **not a reply**. It's an instruction for a support agent: what the reply must **do**. The judge checks the agent's reply against it, so wording or invented details in it penalise good replies unfairly.
+
+**Formula:** `[Acknowledge] + [main action] (+ one extra action if needed)`, one line, **25 words or fewer**.
+
+| Verb | Use for |
+| --- | --- |
+| Apologise for… / Thank… / Acknowledge… | the opening |
+| Ask for… | order details, error message, device… |
+| Direct to… | returns page, customer service, account settings… |
+| Explain… | general facts you're sure of |
+| Tell them a team member will look into it | **escalated** cases |
+
+**Never include:** numbers, timeframes, menu paths (`>`), refund promises, quotation marks.
+
+| Customer (made up) | ❌ Reply-style | ✅ Action-style |
+| --- | --- | --- |
+| Prime order meant to come yesterday, still nothing | "So sorry! Check Your Orders > Track Package; if not here in 2 days we'll refund." | Apologise for the delay and ask for the order details to check its status. |
+| Tracking says delivered, nothing here | "Please wait 48 hours, then contact us for a refund." | Apologise, acknowledge it's marked delivered but missing, and tell them a team member will investigate. |
+| Charged for Prime, never signed up | "Cancel at Your Account > Memberships; refund in 3-5 days." | Apologise and direct them to customer service to review the charge and cancel if they want. |
+| Arrived overnight, amazing 👏 | | Thank them for the kind words. |
+| "seriously??" | | Ask what went wrong so they can help. |
+| Account locked, orders pending | | Apologise, tell them not to share account details here, and say a team member will help restore access. |
+
+**Check before saving:** one line? starts with a verb? no numbers, paths, promises or quotes? would **two different good replies** both pass it?
+Auto-handled → the action solves it or points to where it gets solved. Escalated → acknowledge + hand over.
