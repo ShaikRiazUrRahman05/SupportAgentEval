@@ -10,3 +10,5 @@ umap-learn>=0.5.7,<0.6
 sentence-transformers>=5.4,<6   # API-stable 5.x line; all-MiniLM-L6-v2 embeddings; installs PyTorch (CPU is fine)
 # Phase 3: labelling app
 streamlit>=1.40,<2
+# Phase 4: agent
+requests>=2.32,<3

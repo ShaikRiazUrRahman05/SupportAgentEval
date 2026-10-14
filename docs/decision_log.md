@@ -23,10 +23,17 @@ The full chronological history (commands, files, fixes) is in `../projectdecisio
 15. **Golden set = 140 stratified + 40 risk-enriched + 20 hard, from the held-out pool only.** Pure random sampling would yield too few escalations to measure recall. Enrichment uses a keyword list that is *not* the agent's rule set; headline recall is also reported on the stratified slice alone and reweighted to natural traffic.
 16. **Labelling is blind.** The brand's real reply appears only after saving; the case's slice is never shown; model suggestions don't exist yet and will stay hidden. 40 golden cases are relabelled later for a self-agreement score.
 17. **Policy gaps found while labelling are fixed in the policy, not case by case.** Example: "marked delivered but not received" now always escalates as `money_dispute` (v1.1), and the one earlier dev label was corrected to match. The policy carries a change history, and each label records the policy version it was made under.
+18. **Customers can tell AI from human.** Auto-sent replies carry a fixed automated sign-off instead of agent initials. Escalated cases get an immediate holding reply, while a human finishes the AI's draft and signs it. AI drafts stay generic and ask for details rather than inventing order-level specifics, which only a human with account access can give.
+19. **Escalation rules (layer 1) written from the policy, independently of the sampler's risk list.** Otherwise the risk-enriched golden slice would reward the agent for matching the list that selected those cases.
+20. **Retrieval over all training cases, not filtered by intent.** Training cases have no intent labels, and LLM silver-labelling 40k cases would cost more than the whole evaluation. Instead, near-identical brand replies are de-duplicated, so the five examples show different responses.
+21. **B1 is trained on the 100 dev labels, not on LLM silver labels.** That's cheaper, avoids LLM labels leaking into a "non-LLM" baseline, and is honest about how little labelled data a simple model gets. As a result B1 is scored on golden only.
+22. **Every LLM answer is cached and committed; failures are recorded, never defaulted.** Reviewers reproduce results offline from the cache, and the error count per system is reported.
+23. **The LLM gets the same written rules as the human labeller, extracted from the docs at run time.** Prompt and labels can't drift apart, and disagreements become real findings rather than mismatched instructions.
+24. **Zero-cost runs: Groq free tier, cache-friendly prompts, resumable runs.** Fixed instructions come first so the provider's prompt cache (free, and not counted toward rate limits) absorbs them; per-case content comes last. Runs stop cleanly at the daily quota and resume from the disk cache. The cost is wall-clock days, not money, which is stated in the README.
+25. **An automatic checker enforces the written rules on every label, but never proposes labels.** It catches rule violations (like "marked delivered" not escalated) while keeping the golden set the labeller's own judgement. It was validated on the dev set, where it found independently almost every problem from a manual review.
 
 ## Candidates from the plan and repo review (to confirm when built)
 
-- Escalation router as three layers (rules, LLM flag, confidence gate); recall is the metric protected.
+- Router thresholds (`low_confidence_max`, `min_similarity`) tuned on dev for escalation recall ≥ 0.90 at the highest auto-handle rate.
 - README numbers generated from the results file and checked by a test.
-- LLM failures counted as missing, never given default scores.
 - Judge from a different model than the drafter; rubric tuned on 20 human-rated cases, reported on 40 others.

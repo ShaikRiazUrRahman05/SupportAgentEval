@@ -335,10 +335,117 @@ While labelling dev case #22 (*"notification says delivered… I've been home al
 
 **Lesson recorded:** labelling reveals policy gaps. Decide them once, write them down, and fix the earlier labels, rather than deciding per case.
 
+### 43. Reply transparency design: AI vs human is visible to the customer (You + Claude)
+While labelling you asked how a customer could tell an AI reply from a human one, given that the project's core decision is AI auto-reply vs escalation to a human. **Decision, for Phase 4:**
+- **Auto-handled:** the AI's reply is sent and ends with a fixed automated sign-off (e.g. `^AI`), instead of a human agent's initials. Amazon's agents sign with initials (`^SC`), so the marker fits the brand's existing convention, and the agent can never impersonate a named human.
+- **Escalated:** the AI immediately posts a short, safe **holding reply** ("Sorry about this, a member of our team will look into it and get back to you shortly"), and the case goes to a human with the AI's **draft** and the escalation reason. The human edits the draft, and the final reply carries the human's initials.
+- **Evaluation impact:** both drafts are still judged against the labelled `ideal_action`. The holding reply is a fixed template, checked once, not scored per case. Labelling is unchanged.
+- **Why:** transparency for customers (disclosure expectations for AI that interacts with people, e.g. the EU AI Act), no silence while a human works on an escalated case, and the AI never claims account-level specifics it can't see. Goes in the report's ethics and limitations section.
+
+---
+
+## 13 Oct 2026 — Phase 4: agent and baselines (Claude, while you label)
+
+### 44. Keys and providers
+- Your Claude subscription doesn't include API access; the API is billed separately with prepaid Console credits ([Anthropic support](https://support.claude.com/en/articles/9876003-i-have-a-paid-claude-subscription-pro-max-team-or-enterprise-plans-why-do-i-have-to-pay-separately-to-use-the-claude-api-and-console)).
+- **Decision:** keys never go in chat. They live in a local `.env` (git-ignored; template in `.env.example`).
+- Claude builds and tests everything here with an **offline mock LLM**; real runs happen on your Mac.
+- Claude's workspace can reach Anthropic but not Groq.
+
+### 45. LLM client (`src/llm/client.py`)
+- Providers: Groq (OpenAI-compatible), Anthropic, and `mock` (offline, tests only; its outputs are git-ignored and never reported).
+- **Disk cache:** every answer is stored in `cache/llm/<provider>__<model>.jsonl`, keyed by a hash of provider, model, prompts, temperature and max tokens.
+    - Re-runs are free and resumable.
+    - `--offline` replays the cache and fails on a miss, so reviewers can reproduce without a key.
+- Retries with backoff on rate limits, and a 2.1 s gap between live calls.
+- **Failures raise `LLMError` and are recorded per case. They are never replaced by a default answer.**
+
+### 46. Agent (`src/agent/`)
+- `rules.py` (layer 1): one pattern per escalation reason, in policy order, written from `docs/escalation_policy.md` and **independent of the golden sampler's risk list**. It's tested on 14 real messages from your dev labelling, including the v1.1 "notification saying delivered… it hasn't" case, which first failed and led to a wider pattern.
+- `steps.py`, classify (layer 2): one LLM call returning intent, secondary intent, unclear, confidence 1–5, sentiment, should_escalate, reason and a rationale.
+    - Its prompt is built from `taxonomy.yaml` plus whole sections of your labelling guide and escalation policy, so the model applies the same rules you do.
+    - Invalid answers count as errors, not guesses.
+- `retrieve.py`: index over 41,970 training cases with complete replies. MiniLM by default, TF-IDF as an offline fallback.
+    - Search returns 5 neighbours and skips near-identical brand replies, so one template can't fill all five slots.
+    - Tested: a "says delivered but never received" query returned five different real Amazon replies.
+- `steps.py`, draft: one LLM call with the 5 examples, the brand voice and hard rules (use only facts in the message or examples; write `<URL>` for links; never ask for passwords; ≤ 280 characters; no signature).
+- **Deterministic post-checks:** length; raw web addresses; requests for secrets; money amounts, timeframes and phone numbers that don't appear in the message or examples. On failure, one retry with the problems as feedback.
+- `pipeline.py`, router: escalate if any layer fires, and record the first.
+    - Layer 1: rules → a policy reason.
+    - Layer 2: the LLM's flag.
+    - Layer 3: `llm_error`, `low_confidence` (≤ 2 of 5), `novel_issue` (top similarity < 0.45, to be tuned on dev), or `draft_failed_checks`.
+- **Output to the customer** (decision 18): auto → draft + ` ^AI`; escalated → the fixed holding reply now, with the draft kept for the human.
+
+### 47. Brand voice measured, not assumed
+On 41,970 complete training replies: median 101 characters, 48.7% apologise, **53.8% point to a link (<URL>)**, 34.4% ask a question, **only 0.9% say "DM"**. The plan's "DM-us problem" is, for this brand, really a **"link-to-help-page" problem**. Report note: a link reply can be correct while still not fixing anything.
+
+### 48. Baselines (`src/baselines/simple.py`), same record shape as the agent
+- **B0 trivial:** majority intent, the brand's most common reply (*"Sorry for the hassle. Please report this to our support team here: <URL> and we'll check this."*), never escalates. **B0-always:** escalates everything.
+- **B1 simple:** TF-IDF + logistic regression **trained on your 100 dev labels** (no LLM labels needed, so no extra cost). The reply is the nearest training case's brand reply, and escalation uses layer-1 rules only. Because it's trained on dev, **B1 is only scored on golden.**
+- **B2 LLM, no retrieval:** same classifier, draft without examples, router layers 1–2 only. It isolates the value of retrieval.
+- Smoke test on golden with temporary fake labels (deleted right after): layer-1 rules alone escalate 35 of 200 golden cases.
+
+### 49. Free-tier limits found before running
+Groq free tier for `gpt-oss-120b`: 30 requests/min, 1,000/day, **8K tokens/min, 200K tokens/day** ([Groq rate limits](https://console.groq.com/docs/rate-limits)).
+- The classify prompt was cut from about 4,100 to about 2,100 tokens: rule sections are extracted from the docs automatically and the worked examples dropped.
+- B2 reuses the agent's cached classifications for free (same prompt, so a cache hit).
+- Even so, agent + B2 on all 300 cases needs about 1.3M tokens, which is **6–7 days on the free tier**. A small paid tier is needed for the real runs.
+
+### 50. Golden-set guard
+`python -m src.agent.run --set golden` refuses to run without `--final`. Thresholds and prompts are tuned on dev only, and the golden set is run once.
+
+**Tests: 44 passing** (rules on real messages, JSON parsing, cache hit and offline miss, draft checks, retry path, layer-1-over-layer-2, LLM failure → escalate `llm_error`, B2 without retrieval, prompt contains your rules).
+
+### 51. Zero-cost decision: Groq free tier with prompt caching (You + Claude)
+**You decided not to pay for anything.** Claude found that Groq's **cached prompt tokens don't count toward rate limits** and caching is automatic and free for `gpt-oss-120b` ([Groq prompt caching](https://console.groq.com/docs/prompt-caching)). Changes:
+- **Draft prompt restructured:** the system prompt is now identical for every case (voice and rules); the retrieved examples moved to the user message. Both prompts now start with a long fixed prefix that Groq can cache.
+- **Daily-limit handling:** a 429 that mentions a daily quota raises `DailyLimitReached`. The run stops cleanly after the last finished case, prints "run the same command again tomorrow", and marks the summary `complete: false`. Thanks to the disk cache, the next run continues without repeating any call.
+- **Free local backup:** provider `ollama` (a model running on your Mac via Ollama, no limits, no key). Optional; it would be slower and weaker than gpt-oss-120b.
+- **Expected effort:** about 300 counted tokens per classify call after caching, and about 900 per draft. Agent + B2 on all 300 cases fits in roughly **2–3 days of free quota**: one command per day, a few minutes of your time each.
+- **Phase 5 judge, also free:** a Groq model from a *different* family than gpt-oss (e.g. Meta's Llama), so the judge isn't marking its own homework.
+
+Tests: 46 passing (new: daily limit stops after one call with no retries; draft system prompt has no per-case content).
+
+---
+
+## 14 Oct 2026 — Dev set complete; checks before golden
+
+### 52. Dev labels finished and checked (You + Claude)
+All 100 dev cases labelled (some saved several times; the latest save counts).
+- **Coverage gate passed:** `other` = 11% (limit 15%). Taxonomy v1 stays.
+- Escalate share 53%: even a perfect agent could auto-handle at most about half of this Black Friday-week traffic. A report finding.
+- Intent mix: delivery late or missing 25, `other` 11, service complaint 10, delivered-not-received 10, billing 8, account 6…
+- A manual consistency review found ~25 labels contradicting the written rules, in four repeated patterns:
+    - "late" labelled `delivered_not_received`, and marked-delivered cases not escalated (v1.1);
+    - `conduct_complaint` used for delivery failures with no courier behaviour;
+    - `legal_or_safety` with no legal or safety content;
+    - Unclear ticked inconsistently.
+- You were given the case list to fix in the app. Many ideal actions were full replies copied from Claude's examples, including details Claude invented for illustration. For golden: one-line actions only.
+
+### 53. Git slips while committing (You)
+- A line starting with `:` is a no-op in zsh, so `git add` never ran.
+- A cut-off `git commit` became `t commit` ("command not found").
+- Both were fixed by re-running the commands in full. Pushed as `33c4670`.
+
+### 54. Automatic label checker + checklist (Claude)
+- `src/golden/lint.py` (`make check-golden`, `make check-dev`) flags labels that **break written rules**. It never suggests a label.
+- **8 error rules**, e.g.:
+    - `delivered_not_received` must escalate as `money_dispute`;
+    - Unclear only with `other`;
+    - `other` + Unclear must escalate as `unclear_need`;
+    - `praise_thanks` never escalates;
+    - `courier_conduct` must use `conduct_complaint`;
+    - a scam or takeover must escalate.
+- **8 warning rules**, e.g. a reason chosen without matching words in the text, `delivered_not_received` without "says delivered", or an ideal action that looks like a full reply or names timeframes or menu paths.
+- **Validated on your dev labels:** 20 errors and 55 warnings. It found independently almost every problem from the manual review, plus #68 (a "scam email" + "can't find my account" case not escalated).
+- A false positive was fixed during testing: `<URL>` was read as a menu path.
+- `docs/labelling_checklist.md`: five questions per case, the dev traps, quick escalation reminders, and the process (sittings of about 50 → `make check-golden` → fix → commit).
+- Tests: 49 passing. The app test no longer depends on labelling progress: it failed once the dev set was complete, because the app then correctly shows "all labelled".
+
 ---
 
 ## Next
 
-- **You:** unzip Phase 3a, `make setup`, `make test`, `make sample` (check the summary matches entry 37), then `make label` and label the **dev** set first (100 cases).
-- **Coverage gate:** if `other` > 15% on dev, taxonomy v2 before golden labelling.
-- **Claude, in parallel:** Phase 4 agent code (LLM client with cache, classifier, retrieval, drafter, router) and baselines. Needs an API key (Groq free tier or Anthropic).
+- **You:** apply the dev fixes, then label golden in sittings of about 50, running `make check-golden` after each.
+- **You:** create a free Groq key, put it in `.env`, then `make index`, `make index-tfidf`, `make smoke`, `make run-dev` (repeat daily until complete), `make baselines-dev`, and upload `data/outputs/` + `cache/llm/`.
+- **Claude:** Phase 5: threshold tuning on dev, metrics, judge, rating app.

@@ -11,3 +11,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .DS_Store
+# offline test runs with the mock LLM are never results
+data/outputs/*_mock_*
+cache/llm/mock__*

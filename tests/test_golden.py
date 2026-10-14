@@ -51,4 +51,6 @@ def test_app_renders_first_case(mode):
     assert not at.exception
     at.sidebar.radio[0].set_value(mode).run()
     assert not at.exception
-    assert at.subheader[0].value.startswith("Case #")
+    # either the next unlabelled case, or the "all labelled" message once a set is finished
+    assert (at.subheader and at.subheader[0].value.startswith("Case #")) or \
+        any("All cases in this set are labelled" in m.value for m in at.success)

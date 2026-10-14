@@ -1,7 +1,7 @@
 # Run from the repo root with the virtual environment active:  source .venv/bin/activate
 PY ?= python
 
-.PHONY: setup data test profile clean intents intents-tfidf intents-embed intents-report sample label
+.PHONY: setup data test profile clean intents intents-tfidf intents-embed intents-report sample label index index-tfidf smoke run-dev baselines-dev check-golden check-dev
 
 setup:            ## install pinned dependencies
 	$(PY) -m pip install -r requirements.txt
@@ -31,6 +31,29 @@ sample:           ## Phase 3: draw golden (200) and dev (100) sets from the held
 
 label:            ## Phase 3: open the labelling app in your browser
 	$(PY) -m streamlit run app/label.py
+
+check-golden:     ## Phase 3: flag golden labels that break the written rules (never suggests labels)
+	$(PY) -m src.golden.lint --set golden
+
+check-dev:        ## Phase 3: same check on the dev labels
+	$(PY) -m src.golden.lint --set dev
+
+index:            ## Phase 4: retrieval index over training cases (MiniLM, ~3-5 min)
+	$(PY) -m src.agent.retrieve
+
+index-tfidf:      ## Phase 4: TF-IDF index (used by baseline B1 and the offline tests)
+	$(PY) -m src.agent.retrieve --encoder tfidf
+
+smoke:            ## Phase 4: agent on 5 dev cases with your API key, to check everything works
+	$(PY) -m src.agent.run --system agent --set dev --limit 5
+
+run-dev:          ## Phase 4: agent and LLM baseline B2 on all 100 dev cases (cached, resumable)
+	$(PY) -m src.agent.run --system agent --set dev
+	$(PY) -m src.agent.run --system b2 --set dev
+
+baselines-dev:    ## Phase 4: trivial baselines on dev (B1 is trained on dev, so it only runs on golden)
+	$(PY) -m src.agent.run --system b0 --set dev
+	$(PY) -m src.agent.run --system b0_always --set dev
 
 clean:            ## remove generated data (raw extracts are kept)
 	rm -rf data/processed/*
