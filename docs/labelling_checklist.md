@@ -63,4 +63,4 @@ It's **not a reply**. It's an instruction for a support agent: what the reply mu
 | Account locked, orders pending | | Apologise, tell them not to share account details here, and say a team member will help restore access. |
 
 **Check before saving:** one line? starts with a verb? no numbers, paths, promises or quotes? would **two different good replies** both pass it?
-Auto-handled → the action solves it or points to where it gets solved. Escalated → acknowledge + hand over.
+Auto-handled → the action solves it or points to where it gets solved; it **never** promises a team member (the checker flags this as an error). Escalated → either a hand-over or the substantive action a human should take is fine, because the draft goes to a human anyway.

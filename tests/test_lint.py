@@ -44,3 +44,11 @@ def test_said_delivered_phrasings_count():
               "It said it was delivered two days ago",
               "Amazon yesterday: your package is delivered. Me: There's no package"]:
         assert MARKED_DELIVERED.search(t), t
+
+
+def test_auto_case_cannot_hand_over():
+    from src.golden.lint import check
+    rec = {"intent": "delivery_late_or_missing", "secondary_intent": None, "should_escalate": "no",
+           "escalation_reason": "none", "unclear": False,
+           "ideal_action": "Apologise, acknowledge the problem, and tell them a team member will look into it."}
+    assert any(l == "ERROR" for l, _ in check(rec, "my parcel is late"))

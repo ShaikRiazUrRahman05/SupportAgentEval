@@ -1,86 +1,72 @@
 python -m src.golden.lint --set golden
-#14   ERROR policy v1.1: delivered_not_received always escalates as money_dispute
-       “hey check this order no <ORDER_ID> it’s showing order has been delivered but I haven’t received. Unable to con”
-#14   WARN  repeat_contact needs a repeat or earlier contact; no sign of one in the text
-       “hey check this order no <ORDER_ID> it’s showing order has been delivered but I haven’t received. Unable to con”
-#20   ERROR policy: courier_conduct escalates as conduct_complaint (or legal_or_safety if unsafe)
-       “your delivery driver today, decided that ring my doorbell and then dropping the parcel in a flower bed outside”
-#29   ERROR policy: other + Unclear escalates as unclear_need
-       “can you guys chill please <URL>”
-#37   ERROR policy: other + Unclear escalates as unclear_need
-       “well I think you may be wrong here <URL>”
-#44   ERROR policy: other + Unclear escalates as unclear_need
-       “I gotta be missing something… does my <USER> not just automatically update <USER> progress for me? Aren’t thes”
-#48   ERROR policy: courier_conduct escalates as conduct_complaint (or legal_or_safety if unsafe)
-       “I don't like to be a grass but I've had one of your drivers complain about delivering to my house too often.”
-#50   ERROR policy v1.1: delivered_not_received always escalates as money_dispute
-       “Got an order that has not turned up but shows as delivered and signed for by someone i've never heard of in my”
-#52   ERROR policy: courier_conduct escalates as conduct_complaint (or legal_or_safety if unsafe)
+#24   ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “Worst experience of shopping. Product not delivered, the Contact number of delivery person is invalid. Now the”
+#36   ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “Amazon selling fake products#Received fake bose speakers # Poor customer service #Instead of replacing #amazon”
+#52   ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
        “Do <USER> logistics drivers have a rule against putting parcels in open doors, had a chuckle at one the other ”
-#73   ERROR policy: courier_conduct escalates as conduct_complaint (or legal_or_safety if unsafe)
+#65   ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “Totally not happy with <USER> right now. Your customer service reps needs more training.”
+#73   ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
        “Hey <USER> 2 things: 1. Is this the proper flip to door method? 2. How do drivers know the package isn’t fragi”
-#77   ERROR policy: other + Unclear escalates as unclear_need
-       “second time now that i ordered #amazonfresh and everytime my mailbox i flooded #needsconfiguration <URL>”
-#87   ERROR policy: other + Unclear escalates as unclear_need
-       “Hey <USER> , Xmas shopping for my nephew under "Musical Instruments" and this shows up. Really??? That's effed”
-#91   ERROR policy: courier_conduct escalates as conduct_complaint (or legal_or_safety if unsafe)
-       “Hi <USER>, not sure how this is acceptable on a Sunday night after dark. You might want to talk to your delive”
-#93   ERROR policy: other + Unclear escalates as unclear_need
-       “since Amazon is not Willing to restore COD which is removed for their mistake which they agreed. Now starting ”
-#95   ERROR policy: other + Unclear escalates as unclear_need
-       “Please update the result ? #AmazonRechargeQuiz @AmazonHelp <USER>”
-#98   ERROR policy v1.1: delivered_not_received always escalates as money_dispute
+#80   ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “Big fraud . 2 packets , not ordered were attempted to be delivered. Vendor from Sonepat, Haryana. Second packe”
+#83   ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “#Help Have purchased Moto G5plus on 11th July during #AmazonPrimeDays, supposed to receive the cashback into m”
+#89   ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “I've had £1 pending on my account since 11/11 by @AmazonHelp can you like let me have it back please? #skint”
+#92   ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “how can a parcel be out for delivery from my local depot, not arrive, then status be updated to “delivery by 6”
+#97   ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “Amazon Hub is supposed to be sending me emails and text messages to my phone. It is NOT. How am I supposed to ”
+#98   ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
        “I get things delivered to work but your guys often deliver after hours (registered business address). Had a ca”
-#98   WARN  delivered_not_received needs tracking to SAY delivered; is it just late (delivery_late_or_missing)?
-       “I get things delivered to work but your guys often deliver after hours (registered business address). Had a ca”
-#109  ERROR policy v1.1: delivered_not_received always escalates as money_dispute
-       “I had a package that supposedly was delivered today and sign by me? But i never receive the package wth so who”
-#109  WARN  delivered_not_received needs tracking to SAY delivered; is it just late (delivery_late_or_missing)?
-       “I had a package that supposedly was delivered today and sign by me? But i never receive the package wth so who”
-#116  ERROR policy: other + Unclear escalates as unclear_need
-       “Third party sellers have absolutely destroyed <USER>.”
-#117  ERROR policy: other + Unclear escalates as unclear_need
-       “Order # <ORDER_ID> wow now Even Amazon is not keeping promises!! <USER> @AmazonHelp <USER>”
-#119  ERROR policy: other + Unclear escalates as unclear_need
+#99   ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “I have ordered a product yesterday and it was shipped on the same day still when I trace my order it is showin”
+#101  ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “Really <USER> ? That much packaging for a table cloth? U ok? <URL>”
+#111  ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “my order was estimated to come today but still has not shipped. The order is fulfilled my amazon.”
+#119  ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
        “Thanks <USER> and <USER> for the Sunday delivery, however for a unopened and undamaged box I would have happil”
-#122  ERROR policy v1.1: delivered_not_received always escalates as money_dispute
-       “#amzl #amazon #amazonprime Amazon where is my package? It said it was delivered two days ago but was not in fr”
-#122  WARN  delivered_not_received needs tracking to SAY delivered; is it just late (delivery_late_or_missing)?
-       “#amzl #amazon #amazonprime Amazon where is my package? It said it was delivered two days ago but was not in fr”
-#125  ERROR policy: other + Unclear escalates as unclear_need
-       “Is something weird going on with <USER> or is it just me??? 😕”
-#137  ERROR policy: courier_conduct escalates as conduct_complaint (or legal_or_safety if unsafe)
-       “This is getting a bit silly now <USER> !!! £500 worth of goods over two days left outside with a note stuck in”
-#138  ERROR policy v1.1: delivered_not_received always escalates as money_dispute
-       “Amazon yesterday: your package is delivered. Me: There's no package. Amazon: Wait 36 hours. Me: /waits There i”
-#138  WARN  delivered_not_received needs tracking to SAY delivered; is it just late (delivery_late_or_missing)?
-       “Amazon yesterday: your package is delivered. Me: There's no package. Amazon: Wait 36 hours. Me: /waits There i”
-#149  ERROR policy: other + Unclear escalates as unclear_need
-       “Am I no longer able to access the <USER> with an <USER> subscription?”
-#150  ERROR policy v1.1: delivered_not_received always escalates as money_dispute
+#124  ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “i was supposed to receive an item today qualified with prime one day delivery. The delivery agent calls me to ”
+#126  ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “Has <USER> ever delivered a package on time?”
+#129  ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “hey <USER> why don't you bother to respond to emails with delivery problems anymore. Don't you care?”
+#133  ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “for the 2nd time in the past month I ordered items that qualify for same day delivery. Both times I got a noti”
+#139  ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “Thanks, <USER>, for the super helpful explanation for my missing package. I also appreciate that you can’t/won”
+#143  ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “Unable to add money to amazon pay, trying from past 3 days also not satisfied with customer care's answer...Re”
+#150  ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
        “Once again <USER> try and fail to deliver my package despite me being home, never having my bell rung, and the”
-#150  WARN  delivered_not_received needs tracking to SAY delivered; is it just late (delivery_late_or_missing)?
-       “Once again <USER> try and fail to deliver my package despite me being home, never having my bell rung, and the”
-#153  ERROR policy: other + Unclear escalates as unclear_need
-       “Yoooo 😪 all my packages are literally getting lost in the mail , Ima just stop buying stuff till Christmas is ”
-#156  ERROR guide rule 3: Unclear is ticked only with intent `other`
-       “amazon probably fucked up my order .... again”
-#171  ERROR policy v1.1: delivered_not_received always escalates as money_dispute
-       “Thanks <USER> for saying my parcel had been handed to resident, only to go in search of it this morning and fi”
+#161  ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “I've gotta say, I have been less than impressed with Amazon Prime when it comes to shipping. So far, I have ha”
+#162  ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “crap service as usual. Order on prime for one day delivery,22nd still waiting with no explanation.”
+#163  ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “why is it after a recent purchase, I was unable to leave the payment page unless I clicked to sign up to Amazo”
+#173  ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “awful service! Waited in all day for a parcel that never arrived! Rang customer services to find out that it w”
+#178  ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “When buying from <USER> i wish I lived in a rural area where I would never have to see anything shipped via AM”
+#182  ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “I want to file a complaint to <USER>. <USER> have charged me for a subscription that I was not aware of. Stop ”
 #185  WARN  repeat_contact needs a repeat or earlier contact; no sign of one in the text
        “with possible the worst customer service, I've ever had the misfortune of contacting.. package is late website”
-#187  ERROR policy: other + Unclear escalates as unclear_need
+#186  ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “What’s the point of paying for prime if shipping takes longer than two days once it ships from <USER>. <URL>”
+#187  ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
        “hard to ship a product if you don't seal the package.... <URL>”
-#192  ERROR policy: courier_conduct escalates as conduct_complaint (or legal_or_safety if unsafe)
-       “y’all drivers really leaving people’s pkgs out overnight instead of delivering to the customer’s door & think ”
 #192  WARN  secondary delivered_not_received but the text doesn't say it was marked delivered
        “y’all drivers really leaving people’s pkgs out overnight instead of delivering to the customer’s door & think ”
 #193  WARN  off-topic `other` (not Unclear) normally doesn't escalate
        “DO NOT USE Lasership for delivery service they are HORRIBLE and incompetent 😡”
-#199  ERROR policy v1.1: delivered_not_received always escalates as money_dispute
-       “Thanks <USER> I was only sat 3 metres from my front door when your courier decided to leave my parcel in the m”
-#199  WARN  delivered_not_received needs tracking to SAY delivered; is it just late (delivery_late_or_missing)?
-       “Thanks <USER> I was only sat 3 metres from my front door when your courier decided to leave my parcel in the m”
+#196  ERROR not escalated, but the ideal action hands over to a team member; escalate, or pick an action the automatic reply can do itself
+       “Never realised @AmazonHelp customer service is extremely poor in its service, rep has left me on hold for 22 m”
 
-200 labelled · 31 errors · 10 warnings
+200 labelled · 31 errors · 3 warnings
 Fix errors in the app (Go to case). Warnings: fix, or keep and tick Unsure with a note.

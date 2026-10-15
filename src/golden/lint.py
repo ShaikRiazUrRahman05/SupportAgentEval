@@ -50,6 +50,10 @@ def check(rec: dict, text: str) -> list[tuple[str, str]]:
     if i == "account_security" and why == "none" and re.search(r"\b(?:hack\w*|someone|unauthori[sz]ed|compromised|scam|fake)\b", text, re.I):
         out.append(("ERROR", "policy reason 2: takeover / unknown activity / scam escalates as account_security"))
 
+    if esc == "no" and re.search(r"team member|hand (?:it )?over|escalat", action, re.I):
+        out.append(("ERROR", "not escalated, but the ideal action hands over to a team member; "
+                             "escalate, or pick an action the automatic reply can do itself"))
+
     # --- warnings: the label may be fine, but check it against the rule ---
     if sec == "delivered_not_received" and not MARKED_DELIVERED.search(text):
         out.append(("WARN", "secondary delivered_not_received but the text doesn't say it was marked delivered"))

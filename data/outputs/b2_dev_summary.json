@@ -1,29 +1,30 @@
 {
   "system": "b2",
   "set": "dev",
-  "n": 45,
-  "complete": false,
-  "seconds": 95.4,
+  "n": 100,
+  "complete": true,
+  "seconds": 116.7,
   "routes": {
-    "auto": 23,
-    "escalate": 22
+    "auto": 53,
+    "escalate": 47
   },
   "reasons": {
-    "none": 23,
-    "unclear_need": 5,
-    "account_security": 3,
-    "money_dispute": 4,
-    "repeat_contact": 5,
-    "conduct_complaint": 1,
-    "high_anger": 4
+    "none": 53,
+    "unclear_need": 7,
+    "account_security": 5,
+    "money_dispute": 13,
+    "repeat_contact": 8,
+    "conduct_complaint": 5,
+    "high_anger": 8,
+    "legal_or_safety": 1
   },
   "cases_with_errors": 0,
-  "drafts_failing_checks": 0,
+  "drafts_failing_checks": 1,
   "llm": {
     "provider": "groq",
     "model": "openai/gpt-oss-120b",
-    "cache_hits": 46,
-    "live_calls": 46,
+    "cache_hits": 145,
+    "live_calls": 56,
     "errors": 0
   }
 }
