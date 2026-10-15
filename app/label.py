@@ -73,6 +73,20 @@ def idx(options: list, value, default: int = 0) -> int:
     return options.index(value) if value in options else default
 
 
+QUICK_ACTIONS = [  # generic stems from docs/labelling_checklist.md; they never depend on the case
+    "Apologise for the delay and ask for the order details to check its status.",
+    "Apologise and ask for the order details so the issue can be looked into.",
+    "Apologise and direct them to customer service to sort out the charge.",
+    "Apologise and direct them to the returns or replacement page.",
+    "Apologise and ask for the device and error details, or direct them to device support.",
+    "Answer the question, or direct them to the relevant help page.",
+    "Thank them for the feedback and say it will be passed on.",
+    "Thank them for the kind words.",
+    "Ask what went wrong so they can help.",
+    "Apologise, tell them not to share account details here, and say a team member will help secure the account.",
+    "Apologise, acknowledge the problem, and tell them a team member will look into it.",
+]
+
 with st.form(f"form_{mode}_{cid}"):
     intent = st.selectbox("Intent", [""] + INTENTS, index=idx([""] + INTENTS, prev.get("intent")))
     secondary = st.selectbox("Secondary intent (optional)", [""] + INTENTS,
@@ -85,6 +99,8 @@ with st.form(f"form_{mode}_{cid}"):
                         horizontal=True)
     reason = c2.selectbox("Escalation reason", REASONS, index=idx(REASONS, prev.get("escalation_reason")))
     unsure = st.checkbox("Unsure about the escalation call", value=prev.get("unsure", False))
+    quick = st.selectbox("Quick action (used when the box below is empty; type in the box to write your own)",
+                         [""] + QUICK_ACTIONS, index=0)
     ideal = st.text_input("Ideal action: what a good reply must do (one line)", value=prev.get("ideal_action") or "")
     notes = st.text_input("Notes (optional)", value=prev.get("notes") or "")
     submitted = st.form_submit_button("Save label", type="primary")
@@ -92,7 +108,7 @@ with st.form(f"form_{mode}_{cid}"):
 if submitted:
     rec = {"case_id": cid, "intent": intent, "secondary_intent": secondary or None, "unclear": unclear,
            "sentiment": sentiment, "should_escalate": escalate, "escalation_reason": reason, "unsure": unsure,
-           "ideal_action": (ideal or "").strip(), "notes": (notes or "").strip() or None}
+           "ideal_action": (ideal or "").strip() or quick, "notes": (notes or "").strip() or None}
     errs = validate(rec, INTENTS)
     if errs:
         for e in errs:

@@ -1,0 +1,86 @@
+python -m src.golden.lint --set golden
+#14   ERROR policy v1.1: delivered_not_received always escalates as money_dispute
+       “hey check this order no <ORDER_ID> it’s showing order has been delivered but I haven’t received. Unable to con”
+#14   WARN  repeat_contact needs a repeat or earlier contact; no sign of one in the text
+       “hey check this order no <ORDER_ID> it’s showing order has been delivered but I haven’t received. Unable to con”
+#20   ERROR policy: courier_conduct escalates as conduct_complaint (or legal_or_safety if unsafe)
+       “your delivery driver today, decided that ring my doorbell and then dropping the parcel in a flower bed outside”
+#29   ERROR policy: other + Unclear escalates as unclear_need
+       “can you guys chill please <URL>”
+#37   ERROR policy: other + Unclear escalates as unclear_need
+       “well I think you may be wrong here <URL>”
+#44   ERROR policy: other + Unclear escalates as unclear_need
+       “I gotta be missing something… does my <USER> not just automatically update <USER> progress for me? Aren’t thes”
+#48   ERROR policy: courier_conduct escalates as conduct_complaint (or legal_or_safety if unsafe)
+       “I don't like to be a grass but I've had one of your drivers complain about delivering to my house too often.”
+#50   ERROR policy v1.1: delivered_not_received always escalates as money_dispute
+       “Got an order that has not turned up but shows as delivered and signed for by someone i've never heard of in my”
+#52   ERROR policy: courier_conduct escalates as conduct_complaint (or legal_or_safety if unsafe)
+       “Do <USER> logistics drivers have a rule against putting parcels in open doors, had a chuckle at one the other ”
+#73   ERROR policy: courier_conduct escalates as conduct_complaint (or legal_or_safety if unsafe)
+       “Hey <USER> 2 things: 1. Is this the proper flip to door method? 2. How do drivers know the package isn’t fragi”
+#77   ERROR policy: other + Unclear escalates as unclear_need
+       “second time now that i ordered #amazonfresh and everytime my mailbox i flooded #needsconfiguration <URL>”
+#87   ERROR policy: other + Unclear escalates as unclear_need
+       “Hey <USER> , Xmas shopping for my nephew under "Musical Instruments" and this shows up. Really??? That's effed”
+#91   ERROR policy: courier_conduct escalates as conduct_complaint (or legal_or_safety if unsafe)
+       “Hi <USER>, not sure how this is acceptable on a Sunday night after dark. You might want to talk to your delive”
+#93   ERROR policy: other + Unclear escalates as unclear_need
+       “since Amazon is not Willing to restore COD which is removed for their mistake which they agreed. Now starting ”
+#95   ERROR policy: other + Unclear escalates as unclear_need
+       “Please update the result ? #AmazonRechargeQuiz @AmazonHelp <USER>”
+#98   ERROR policy v1.1: delivered_not_received always escalates as money_dispute
+       “I get things delivered to work but your guys often deliver after hours (registered business address). Had a ca”
+#98   WARN  delivered_not_received needs tracking to SAY delivered; is it just late (delivery_late_or_missing)?
+       “I get things delivered to work but your guys often deliver after hours (registered business address). Had a ca”
+#109  ERROR policy v1.1: delivered_not_received always escalates as money_dispute
+       “I had a package that supposedly was delivered today and sign by me? But i never receive the package wth so who”
+#109  WARN  delivered_not_received needs tracking to SAY delivered; is it just late (delivery_late_or_missing)?
+       “I had a package that supposedly was delivered today and sign by me? But i never receive the package wth so who”
+#116  ERROR policy: other + Unclear escalates as unclear_need
+       “Third party sellers have absolutely destroyed <USER>.”
+#117  ERROR policy: other + Unclear escalates as unclear_need
+       “Order # <ORDER_ID> wow now Even Amazon is not keeping promises!! <USER> @AmazonHelp <USER>”
+#119  ERROR policy: other + Unclear escalates as unclear_need
+       “Thanks <USER> and <USER> for the Sunday delivery, however for a unopened and undamaged box I would have happil”
+#122  ERROR policy v1.1: delivered_not_received always escalates as money_dispute
+       “#amzl #amazon #amazonprime Amazon where is my package? It said it was delivered two days ago but was not in fr”
+#122  WARN  delivered_not_received needs tracking to SAY delivered; is it just late (delivery_late_or_missing)?
+       “#amzl #amazon #amazonprime Amazon where is my package? It said it was delivered two days ago but was not in fr”
+#125  ERROR policy: other + Unclear escalates as unclear_need
+       “Is something weird going on with <USER> or is it just me??? 😕”
+#137  ERROR policy: courier_conduct escalates as conduct_complaint (or legal_or_safety if unsafe)
+       “This is getting a bit silly now <USER> !!! £500 worth of goods over two days left outside with a note stuck in”
+#138  ERROR policy v1.1: delivered_not_received always escalates as money_dispute
+       “Amazon yesterday: your package is delivered. Me: There's no package. Amazon: Wait 36 hours. Me: /waits There i”
+#138  WARN  delivered_not_received needs tracking to SAY delivered; is it just late (delivery_late_or_missing)?
+       “Amazon yesterday: your package is delivered. Me: There's no package. Amazon: Wait 36 hours. Me: /waits There i”
+#149  ERROR policy: other + Unclear escalates as unclear_need
+       “Am I no longer able to access the <USER> with an <USER> subscription?”
+#150  ERROR policy v1.1: delivered_not_received always escalates as money_dispute
+       “Once again <USER> try and fail to deliver my package despite me being home, never having my bell rung, and the”
+#150  WARN  delivered_not_received needs tracking to SAY delivered; is it just late (delivery_late_or_missing)?
+       “Once again <USER> try and fail to deliver my package despite me being home, never having my bell rung, and the”
+#153  ERROR policy: other + Unclear escalates as unclear_need
+       “Yoooo 😪 all my packages are literally getting lost in the mail , Ima just stop buying stuff till Christmas is ”
+#156  ERROR guide rule 3: Unclear is ticked only with intent `other`
+       “amazon probably fucked up my order .... again”
+#171  ERROR policy v1.1: delivered_not_received always escalates as money_dispute
+       “Thanks <USER> for saying my parcel had been handed to resident, only to go in search of it this morning and fi”
+#185  WARN  repeat_contact needs a repeat or earlier contact; no sign of one in the text
+       “with possible the worst customer service, I've ever had the misfortune of contacting.. package is late website”
+#187  ERROR policy: other + Unclear escalates as unclear_need
+       “hard to ship a product if you don't seal the package.... <URL>”
+#192  ERROR policy: courier_conduct escalates as conduct_complaint (or legal_or_safety if unsafe)
+       “y’all drivers really leaving people’s pkgs out overnight instead of delivering to the customer’s door & think ”
+#192  WARN  secondary delivered_not_received but the text doesn't say it was marked delivered
+       “y’all drivers really leaving people’s pkgs out overnight instead of delivering to the customer’s door & think ”
+#193  WARN  off-topic `other` (not Unclear) normally doesn't escalate
+       “DO NOT USE Lasership for delivery service they are HORRIBLE and incompetent 😡”
+#199  ERROR policy v1.1: delivered_not_received always escalates as money_dispute
+       “Thanks <USER> I was only sat 3 metres from my front door when your courier decided to leave my parcel in the m”
+#199  WARN  delivered_not_received needs tracking to SAY delivered; is it just late (delivery_late_or_missing)?
+       “Thanks <USER> I was only sat 3 metres from my front door when your courier decided to leave my parcel in the m”
+
+200 labelled · 31 errors · 10 warnings
+Fix errors in the app (Go to case). Warnings: fix, or keep and tick Unsure with a note.

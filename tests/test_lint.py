@@ -35,3 +35,12 @@ def test_handed_to_resident_counts_as_marked_delivered():
     assert MARKED_DELIVERED.search("no it wasn't handed to resident as we haven't got it")
     assert MARKED_DELIVERED.search("informed 'handed to recipient' whilst nobody was home")
     assert not MARKED_DELIVERED.search("my order is 3 days late")
+
+
+def test_said_delivered_phrasings_count():
+    from src.golden.lint import MARKED_DELIVERED
+    for t in ["it's showing order has been delivered but I haven't received",
+              "a package that supposedly was delivered today",
+              "It said it was delivered two days ago",
+              "Amazon yesterday: your package is delivered. Me: There's no package"]:
+        assert MARKED_DELIVERED.search(t), t

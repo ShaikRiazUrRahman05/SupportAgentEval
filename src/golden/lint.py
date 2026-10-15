@@ -16,8 +16,9 @@ import yaml
 from src.golden.store import latest_labels, read_jsonl
 
 MARKED_DELIVERED = re.compile(r"(?:says|saying|shows|showing|marked|status|notification|tracking|handed)\b.{0,40}\bdeliver"
+                              r"|\b(?:showing|shows|said|says|supposedly|apparently|is|was|been|being|has been)\s+(?:\w+\s+){0,3}delivered\b"
                               r"|\bhanded (?:to|over)\b|\b(?:delivered|handed) to (?:the )?(?:resident|recipient|customer|me)\b", re.I)
-COURIER_WORDS = re.compile(r"\b(?:driver|courier|delivery (?:guy|man|boy|person)|postman|mailman|left (?:it |my |the )?(?:package|parcel)?|"
+COURIER_WORDS = re.compile(r"\b(?:drivers?|couriers?|delivery (?:guy|man|boy|person)|postman|mailman|left (?:it |my |the )?(?:package|parcel)?|"
                            r"knock\w*|doorstep|safe place|attempted|handed|ups|fedex|usps|amzl|lasership|delhivery)\b", re.I)
 LEGAL_WORDS = re.compile(r"\b(?:lawyer|attorney|sue|court|legal|police|fir|consumer forum|chargeback|safety|unsafe|threat\w*|"
                          r"harass\w*|walked in|break in|broke in|stolen)\b", re.I)
