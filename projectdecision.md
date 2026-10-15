@@ -465,8 +465,42 @@ All 100 dev cases labelled (some saved several times; the latest save counts).
 
 ---
 
+## 15 Oct 2026 — Golden set finished; agent frozen; final run started
+
+### 58. Golden set labelled and checked (You + Claude)
+- All 200 golden cases labelled in about two sittings, mostly with the app's **quick-action dropdown**: 11 generic one-line stems from the checklist, saved when the text box is empty.
+- `make check-golden` found **31 errors** at the end. All were contradictions inside a label, e.g. `delivered_not_received`, `courier_conduct` or `other` + Unclear without the escalation the policy requires.
+- They were fixed in three passes (31 → 8 → 3 → **0 errors**), plus a few warnings kept on purpose.
+- **Checker fixes found along the way:** it didn't recognise "showing / said / supposedly delivered", "handed to resident", plural "drivers / couriers" or "delivery agent". Each fix has a test.
+
+### 59. Ideal-action rule for auto-handled cases (Claude)
+- A stem check found 31 **non-escalated** cases whose action promised "a team member will look into it". That contradicts the routing, because an automatic reply can't promise a human.
+- New checker **error** for this.
+- `src/golden/fix_handover.py` walks the flagged cases one keypress each: pick a stem, or escalate with a reason. You decided every case. Result: **0 errors**.
+- Escalated cases may have either a hand-over action or a substantive one, because the draft goes to a human anyway.
+
+### 60. Dev runs complete; agent frozen; golden run day 1 (You)
+- B2 finished dev, with the same layer-1/2 decisions as the agent from the shared cached classifications. So **agent minus B2 = retrieval + layer-3 gates**.
+- B0 and B0-always ran on dev.
+- Commit `1662d0c` **freezes** the agent before golden.
+- `--final` golden run: **91/200** cases, 0 errors, then Groq's 200K tokens/day limit. It resumes from the cache tomorrow (about 2 more days on the free tier). Golden results are not inspected until the run is complete.
+
+### 61. Scoring (Claude)
+- `src/eval/score.py` (`make score-dev`, `make score-golden`) computes, per system:
+    - escalation recall, precision and F1;
+    - auto-handled %;
+    - missed critical escalations (legal, account, money);
+    - reason accuracy;
+    - intent accuracy and macro-F1;
+    - **95% bootstrap intervals** (2,000 resamples).
+- Each is reported overall and on the stratified slice reweighted to natural traffic (decision 15).
+- Partial runs are flagged. Writes `docs/results_<set>.md` and `data/outputs/scores_<set>.json`.
+- New Makefile targets: `run-golden`, `baselines-golden`, `score-dev`, `score-golden`. Tests: 55 passing.
+
+---
+
 ## Next
 
-- **You:** apply the dev fixes, then label golden in sittings of about 50, running `make check-golden` after each.
+- **You:** run `make run-golden` once a day until complete; the 40-case relabel on another day; then `make baselines-golden` and `make score-golden`.
 - **You:** create a free Groq key, put it in `.env`, then `make index`, `make index-tfidf`, `make smoke`, `make run-dev` (repeat daily until complete), `make baselines-dev`, and upload `data/outputs/` + `cache/llm/`.
 - **Claude:** Phase 5: threshold tuning on dev, metrics, judge, rating app.

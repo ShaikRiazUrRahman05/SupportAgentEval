@@ -1,7 +1,7 @@
 # Run from the repo root with the virtual environment active:  source .venv/bin/activate
 PY ?= python
 
-.PHONY: setup data test profile clean intents intents-tfidf intents-embed intents-report sample label index index-tfidf smoke run-dev baselines-dev check-golden check-dev
+.PHONY: setup data test profile clean intents intents-tfidf intents-embed intents-report sample label index index-tfidf smoke run-dev baselines-dev check-golden check-dev run-golden baselines-golden score-dev score-golden
 
 setup:            ## install pinned dependencies
 	$(PY) -m pip install -r requirements.txt
@@ -54,6 +54,21 @@ run-dev:          ## Phase 4: agent and LLM baseline B2 on all 100 dev cases (ca
 baselines-dev:    ## Phase 4: trivial baselines on dev (B1 is trained on dev, so it only runs on golden)
 	$(PY) -m src.agent.run --system b0 --set dev
 	$(PY) -m src.agent.run --system b0_always --set dev
+
+run-golden:       ## Phase 5: FINAL run of the frozen agent and B2 on the 200 golden cases (cached, resumable)
+	$(PY) -m src.agent.run --system agent --set golden --final
+	$(PY) -m src.agent.run --system b2 --set golden --final
+
+baselines-golden: ## Phase 5: B0, B0-always and B1 on golden (no API)
+	$(PY) -m src.agent.run --system b0 --set golden --final
+	$(PY) -m src.agent.run --system b0_always --set golden --final
+	$(PY) -m src.agent.run --system b1 --set golden --final
+
+score-dev:        ## Phase 5: metrics with 95% intervals for every system on dev -> docs/results_dev.md
+	$(PY) -m src.eval.score --set dev
+
+score-golden:     ## Phase 5: the same on golden -> docs/results_golden.md
+	$(PY) -m src.eval.score --set golden
 
 clean:            ## remove generated data (raw extracts are kept)
 	rm -rf data/processed/*
