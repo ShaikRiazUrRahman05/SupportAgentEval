@@ -76,6 +76,7 @@ class LLMClient:
     min_interval_s: float = 0.0
     max_retries: int = 4
     offline: bool = False
+    extra: dict = field(default_factory=dict)   # extra request fields for this model (e.g. reasoning settings)
     stats: dict = field(default_factory=lambda: {"cache_hits": 0, "live_calls": 0, "errors": 0})
     _last_call: float = 0.0
     _cache: dict | None = None
@@ -88,6 +89,17 @@ class LLMClient:
         model = "mock-1" if prov == "mock" else c["models"][prov]
         return cls(prov, model, Path(c["cache_dir"]), c["temperature"], c["max_tokens"],
                    0.0 if prov in ("mock", "ollama") else c["min_interval_s"], c["max_retries"], offline)
+
+    @classmethod
+    def for_judge(cls, cfg: dict, offline: bool = False) -> "LLMClient":
+        """The judge: a different model family from the agent, with its own settings (configs/default.yaml: judge)."""
+        load_dotenv()
+        c, j = cfg["llm"], cfg["judge"]
+        prov = j["provider"]
+        model = "mock-1" if prov == "mock" else j["model"]
+        return cls(prov, model, Path(c["cache_dir"]), 0.0, j["max_tokens"],
+                   0.0 if prov in ("mock", "ollama") else c["min_interval_s"], c["max_retries"], offline,
+                   dict(j.get("extra") or {}))
 
     # ---------- cache ----------
     @property
@@ -105,7 +117,10 @@ class LLMClient:
         return self._cache
 
     def _key(self, system: str, user: str) -> str:
-        blob = json.dumps([self.provider, self.model, system, user, self.temperature, self.max_tokens])
+        parts = [self.provider, self.model, system, user, self.temperature, self.max_tokens]
+        if self.extra:  # only when set, so existing cache keys stay valid
+            parts.append(sorted(self.extra.items()))
+        blob = json.dumps(parts)
         return hashlib.sha256(blob.encode()).hexdigest()
 
     def _store(self, key: str, system: str, user: str, response: str) -> None:
@@ -170,6 +185,7 @@ class LLMClient:
                 # gpt-oss reasons before answering, and the reasoning counts toward max_tokens;
                 # at the default effort it could use up the budget before writing the JSON.
                 body["reasoning_effort"] = "low"
+            body.update(self.extra)
             r = requests.post(url, timeout=300, headers={"Authorization": f"Bearer {key}"}, json=body)
             if r.status_code != 200:
                 raise LLMError(f"{self.provider} status {r.status_code}: {r.text[:300]}")

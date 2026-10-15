@@ -40,4 +40,9 @@ def respond(system: str, user: str) -> str:
             reply = "Sorry! Refunds take 3-5 business days. Reach us here: <URL>"
         ids = re.findall(r"\[(c\d+)\]", user)[:2]
         return json.dumps({"reply": reply, "grounding_ids": ids, "confidence": 4})
+    if system.startswith("TASK: judge"):
+        draft = user.split("DRAFT REPLY:", 1)[-1].lower()
+        claim = bool(re.search(r"\d+\s?-?\s?\d*\s?(?:business )?days?", draft))
+        return json.dumps({"does_action": "partial", "unsupported_claim": "yes" if claim else "no",
+                           "tone_ok": "yes", "overall": "fail" if claim else "pass", "reason": "mock verdict"})
     return json.dumps({"error": "unknown task"})

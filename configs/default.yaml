@@ -63,6 +63,16 @@ llm:
   min_interval_s: 2.1           # pause between live calls (Groq free tier rate limits)
   max_retries: 4
 
+judge:                          # Phase 5: scores drafts; a different model family from the agent (decision 29)
+  provider: groq
+  model: qwen/qwen3.8-27b       # Alibaba's Qwen, own free-tier quota (200K tokens/day), separate from gpt-oss
+  max_tokens: 600
+  extra:
+    reasoning_effort: none      # judge without hidden reasoning: cheaper, and enough for a 4-field rubric
+  systems: [agent, b2, b1]      # B0 sends one fixed reply to everyone, so it isn't judged
+  rating_sample: {agent: 25, b2: 20, b1: 15}   # drafts you rate blind to validate the judge
+  seed: 11
+
 agent:
   retrieval:
     encoder: minilm             # minilm (sentence-transformers) | tfidf (offline fallback)

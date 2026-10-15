@@ -108,8 +108,22 @@ def score_set(cfg: dict, which: str) -> dict:
             "overall": _metrics(rows), "overall_ci": _ci(rows),
             "stratified": _metrics(strat), "natural_traffic": _metrics(strat, np.array([r["weight"] for r in strat])),
             "natural_traffic_ci": _ci(strat, weighted=True),
+            "judge": _judge(out_dir / f"judge_{s}_{which}.jsonl", set(labels)),
         }
     return result
+
+
+def _judge(path: Path, labelled: set) -> dict | None:
+    """Reply quality from the LLM judge: all drafts, and only the drafts that would be sent automatically."""
+    rows = [r for r in read_jsonl(path) if "error" not in r and r["case_id"] in labelled]
+    if not rows:
+        return None
+    def rates(rs):
+        return {"n": len(rs),
+                "pass": sum(r["overall"] == "pass" for r in rs) / len(rs) if rs else float("nan"),
+                "unsupported_claim": sum(r["unsupported_claim"] == "yes" for r in rs) / len(rs) if rs else float("nan")}
+    return {"all_drafts": rates(rows), "auto_sent": rates([r for r in rows if r["route"] == "auto"]),
+            "errors": sum(1 for r in read_jsonl(path) if "error" in r)}
 
 
 def _pct(v) -> str:
@@ -143,6 +157,15 @@ def to_markdown(res: dict) -> str:
         m, ci = r["natural_traffic"], r["natural_traffic_ci"]
         lines.append(f"| {s} | {_with_ci(m, ci, 'escalation_recall')} | {_with_ci(m, ci, 'escalation_precision')} "
                      f"| {_with_ci(m, ci, 'auto_handled')} | {_with_ci(m, ci, 'intent_accuracy')} |")
+    judged = {s: r["judge"] for s, r in res["systems"].items() if r.get("judge")}
+    if judged:
+        lines += ["", "## Reply quality (LLM judge; see docs/judge_validation.md for how far to trust it)", "",
+                  "| System | Drafts judged | Pass | Unsupported claims | Auto-sent judged | Auto-sent pass | Auto-sent unsupported |",
+                  "| --- | --- | --- | --- | --- | --- | --- |"]
+        for s, j in judged.items():
+            a, t = j["all_drafts"], j["auto_sent"]
+            lines.append(f"| {s} | {a['n']} | {_pct(a['pass'])} | {_pct(a['unsupported_claim'])} "
+                         f"| {t['n']} | {_pct(t['pass'])} | {_pct(t['unsupported_claim'])} |")
     return "\n".join(lines) + "\n"
 
 

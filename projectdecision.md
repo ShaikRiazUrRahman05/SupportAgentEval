@@ -497,6 +497,23 @@ All 100 dev cases labelled (some saved several times; the latest save counts).
 - Partial runs are flagged. Writes `docs/results_<set>.md` and `data/outputs/scores_<set>.json`.
 - New Makefile targets: `run-golden`, `baselines-golden`, `score-dev`, `score-golden`. Tests: 55 passing.
 
+### 62. Judge, blind rating app and agreement (Claude)
+- **Judge:** `src/eval/judge.py` with `prompts/judge.md`, run on Groq **`qwen/qwen3.8-27b`**. That's a different model family from the agent's gpt-oss, with its own free daily quota, so judging doesn't eat the agent's.
+- It answers 4 questions per draft:
+    - does it do the ideal action (yes / partial / no);
+    - an unsupported specific or promise (yes / no);
+    - tone OK (yes / no);
+    - overall, which is **computed from the three**, so the judge can't contradict itself.
+- Drafts of agent, B2 and B1 are judged; B0 sends one fixed reply, so it isn't.
+- **Scoring** now adds reply quality on all drafts and on the drafts that would be **sent automatically**.
+- **Validation:**
+    - `src/eval/rating.py` draws a fixed blind sample of **60 golden drafts** (agent 25, B2 20, B1 15), one draft per case, shuffled, with no system names.
+    - The system key is kept in a separate file the app never reads.
+    - The sample can't be redrawn once ratings exist.
+    - `app/rate.py` asks you the same 3 questions; `src/eval/agreement.py` reports agreement, Cohen's κ per question, the confusion matrix and pass rates in `docs/judge_validation.md`.
+- **Agent unaffected:** the judge's settings go through a new `extra` field that is empty for the agent, so its requests and cache keys are identical (a test checks this).
+- Make targets: `judge-smoke`, `judge-golden`, `rating-sample`, `rate`, `agreement`. Tests: 59 passing.
+
 ---
 
 ## Next

@@ -1,7 +1,7 @@
 # Run from the repo root with the virtual environment active:  source .venv/bin/activate
 PY ?= python
 
-.PHONY: setup data test profile clean intents intents-tfidf intents-embed intents-report sample label index index-tfidf smoke run-dev baselines-dev check-golden check-dev run-golden baselines-golden score-dev score-golden
+.PHONY: setup data test profile clean intents intents-tfidf intents-embed intents-report sample label index index-tfidf smoke run-dev baselines-dev check-golden check-dev run-golden baselines-golden score-dev score-golden judge-smoke judge-golden rating-sample rate agreement
 
 setup:            ## install pinned dependencies
 	$(PY) -m pip install -r requirements.txt
@@ -69,6 +69,21 @@ score-dev:        ## Phase 5: metrics with 95% intervals for every system on dev
 
 score-golden:     ## Phase 5: the same on golden -> docs/results_golden.md
 	$(PY) -m src.eval.score --set golden
+
+judge-smoke:      ## Phase 5: judge 5 dev drafts with your key, to check the judge model works
+	$(PY) -m src.eval.judge --set dev --system agent --limit 5
+
+judge-golden:     ## Phase 5: judge every golden draft of agent, B2 and B1 (cached, resumable)
+	$(PY) -m src.eval.judge --set golden
+
+rating-sample:    ## Phase 5: draw the fixed blind sample of golden drafts for you to rate
+	$(PY) -m src.eval.rating
+
+rate:             ## Phase 5: open the blind rating app
+	$(PY) -m streamlit run app/rate.py
+
+agreement:        ## Phase 5: judge vs. your ratings -> docs/judge_validation.md
+	$(PY) -m src.eval.agreement
 
 clean:            ## remove generated data (raw extracts are kept)
 	rm -rf data/processed/*

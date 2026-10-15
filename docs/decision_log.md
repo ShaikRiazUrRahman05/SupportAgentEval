@@ -34,9 +34,9 @@ The full chronological history (commands, files, fixes) is in `../projectdecisio
 26. **A sentiment gate for anger, adopted only after measuring both sides on dev.** The model scored the missed high-anger cases as very negative yet didn't flag them. Escalating at sentiment −2 raised dev recall from 83% to 94%, at a cost of 3 points of precision and 9 points of auto-handling. Thresholds are tuned on dev only, so golden is the honest measure.
 27. **The agent is frozen before the golden run and golden results aren't inspected until the run is complete.** Everything was tuned on dev only (commit `1662d0c`). Looking at partial golden results invites "one small fix", which would turn the test set into a second dev set.
 28. **Headline metrics come with 95% bootstrap intervals and a natural-traffic version.** With about 100 escalations in golden, recall is uncertain by several points, and the enriched slices would otherwise flatter it.
+29. **The judge is a different model family (Qwen) from the agent (gpt-oss), and is validated against blind human ratings before its numbers are used.** A model grading its own family's output tends to be lenient. The human never sees which system wrote a draft or what the judge said, and the overall verdict is computed from three narrower questions, which are easier to agree on than a 1–5 score.
 
 ## Candidates from the plan and repo review (to confirm when built)
 
 - Router thresholds (`low_confidence_max`, `min_similarity`) tuned on dev for escalation recall ≥ 0.90 at the highest auto-handle rate.
 - README numbers generated from the results file and checked by a test.
-- Judge from a different model than the drafter; rubric tuned on 20 human-rated cases, reported on 40 others.
