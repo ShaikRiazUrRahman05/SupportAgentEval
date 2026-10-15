@@ -1,0 +1,16 @@
+{
+  "system": "b0_always",
+  "set": "dev",
+  "n": 100,
+  "complete": true,
+  "seconds": 0.0,
+  "routes": {
+    "escalate": 100
+  },
+  "reasons": {
+    "always": 100
+  },
+  "cases_with_errors": 0,
+  "drafts_failing_checks": 0,
+  "llm": null
+}
