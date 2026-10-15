@@ -21,3 +21,10 @@ The risk-enriched and hard slices are left out and the rest is weighted by topic
 | b2 | 83% (67%–95%) | 82% (65%–95%) | 63% (51%–75%) | 79% (69%–89%) |
 | b0 | 0% (0%–0%) | — | 100% (100%–100%) | 37% (25%–50%) |
 | b0_always | 100% (100%–100%) | 36% (25%–48%) | 0% (0%–0%) | 37% (25%–50%) |
+
+## Reply quality (LLM judge; see docs/judge_validation.md for how far to trust it)
+
+| System | Drafts judged | Pass | Unsupported claims | Auto-sent judged | Auto-sent pass | Auto-sent unsupported |
+| --- | --- | --- | --- | --- | --- | --- |
+| agent | 100 | 84% | 2% | 41 | 76% | 2% |
+| b2 | 100 | 82% | 3% | 53 | 83% | 2% |
