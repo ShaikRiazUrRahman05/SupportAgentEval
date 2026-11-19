@@ -155,7 +155,10 @@ class LLMClient:
             self._last_call = time.time()
             try:
                 self.stats["live_calls"] += 1
-                return self._call(system, user)
+                try:
+                    return self._call(system, user)
+                except requests.RequestException as e:  # dropped connection, timeout, DNS: worth retrying
+                    raise LLMError(f"{self.provider} network error: {e}") from e
             except LLMError as e:
                 last = e
                 msg = str(e).lower()

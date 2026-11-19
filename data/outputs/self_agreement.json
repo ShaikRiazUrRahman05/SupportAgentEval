@@ -1,0 +1,178 @@
+{
+  "n": 40,
+  "fields": {
+    "intent": {
+      "agreement": 0.725,
+      "kappa": 0.67
+    },
+    "should_escalate": {
+      "agreement": 0.825,
+      "kappa": 0.548
+    },
+    "escalation_reason": {
+      "agreement": 0.775,
+      "kappa": 0.484
+    }
+  },
+  "disagreements": [
+    {
+      "order": 1,
+      "should_escalate": [
+        "no",
+        "yes"
+      ],
+      "escalation_reason": [
+        "none",
+        "high_anger"
+      ]
+    },
+    {
+      "order": 4,
+      "intent": [
+        "billing_payment",
+        "other"
+      ]
+    },
+    {
+      "order": 41,
+      "intent": [
+        "order_cancel_or_change",
+        "billing_payment"
+      ]
+    },
+    {
+      "order": 48,
+      "intent": [
+        "courier_conduct",
+        "service_complaint"
+      ],
+      "should_escalate": [
+        "yes",
+        "no"
+      ],
+      "escalation_reason": [
+        "conduct_complaint",
+        "none"
+      ]
+    },
+    {
+      "order": 62,
+      "intent": [
+        "billing_payment",
+        "prime_membership"
+      ]
+    },
+    {
+      "order": 70,
+      "intent": [
+        "other",
+        "delivery_late_or_missing"
+      ]
+    },
+    {
+      "order": 89,
+      "intent": [
+        "billing_payment",
+        "refund_or_return"
+      ]
+    },
+    {
+      "order": 119,
+      "intent": [
+        "wrong_or_damaged_item",
+        "order_cancel_or_change"
+      ]
+    },
+    {
+      "order": 122,
+      "should_escalate": [
+        "yes",
+        "no"
+      ],
+      "escalation_reason": [
+        "money_dispute",
+        "none"
+      ]
+    },
+    {
+      "order": 124,
+      "intent": [
+        "delivery_late_or_missing",
+        "courier_conduct"
+      ],
+      "should_escalate": [
+        "yes",
+        "no"
+      ],
+      "escalation_reason": [
+        "conduct_complaint",
+        "none"
+      ]
+    },
+    {
+      "order": 139,
+      "should_escalate": [
+        "yes",
+        "no"
+      ],
+      "escalation_reason": [
+        "high_anger",
+        "none"
+      ]
+    },
+    {
+      "order": 149,
+      "intent": [
+        "other",
+        "prime_membership"
+      ]
+    },
+    {
+      "order": 156,
+      "intent": [
+        "service_complaint",
+        "delivery_late_or_missing"
+      ]
+    },
+    {
+      "order": 167,
+      "intent": [
+        "service_complaint",
+        "billing_payment"
+      ],
+      "escalation_reason": [
+        "high_anger",
+        "money_dispute"
+      ]
+    },
+    {
+      "order": 170,
+      "should_escalate": [
+        "no",
+        "yes"
+      ],
+      "escalation_reason": [
+        "none",
+        "high_anger"
+      ]
+    },
+    {
+      "order": 179,
+      "should_escalate": [
+        "no",
+        "yes"
+      ],
+      "escalation_reason": [
+        "none",
+        "repeat_contact"
+      ]
+    },
+    {
+      "order": 191,
+      "escalation_reason": [
+        "high_anger",
+        "repeat_contact"
+      ]
+    }
+  ]
+}

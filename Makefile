@@ -1,7 +1,7 @@
 # Run from the repo root with the virtual environment active:  source .venv/bin/activate
 PY ?= python
 
-.PHONY: setup data test profile clean intents intents-tfidf intents-embed intents-report sample label index index-tfidf smoke run-dev baselines-dev check-golden check-dev run-golden baselines-golden score-dev score-golden judge-smoke judge-golden rating-sample rate agreement
+.PHONY: setup data test profile clean intents intents-tfidf intents-embed intents-report sample label index index-tfidf smoke run-dev baselines-dev check-golden check-dev run-golden baselines-golden score-dev score-golden judge-smoke judge-golden rating-sample rate agreement self-agreement
 
 setup:            ## install pinned dependencies
 	$(PY) -m pip install -r requirements.txt
@@ -84,6 +84,9 @@ rate:             ## Phase 5: open the blind rating app
 
 agreement:        ## Phase 5: judge vs. your ratings -> docs/judge_validation.md
 	$(PY) -m src.eval.agreement
+
+self-agreement:   ## Phase 5: your golden labels vs. your blind relabel -> docs/self_agreement.md
+	$(PY) -m src.eval.self_agreement
 
 clean:            ## remove generated data (raw extracts are kept)
 	rm -rf data/processed/*

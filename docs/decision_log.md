@@ -35,6 +35,7 @@ The full chronological history (commands, files, fixes) is in `../projectdecisio
 27. **The agent is frozen before the golden run and golden results aren't inspected until the run is complete.** Everything was tuned on dev only (commit `1662d0c`). Looking at partial golden results invites "one small fix", which would turn the test set into a second dev set.
 28. **Headline metrics come with 95% bootstrap intervals and a natural-traffic version.** With about 100 escalations in golden, recall is uncertain by several points, and the enriched slices would otherwise flatter it.
 29. **The judge is a different model family (Qwen) from the agent (gpt-oss), and is validated against blind human ratings before its numbers are used.** A model grading its own family's output tends to be lenient. The human never sees which system wrote a draft or what the judge said, and the overall verdict is computed from three narrower questions, which are easier to agree on than a 1–5 score.
+30. **Self-agreement is measured with a delayed, blind relabel of 40 golden cases.** Five weeks apart and without looking at the first labels, so memory can't inflate it. It sets the realistic ceiling for every metric scored against golden.
 
 ## Candidates from the plan and repo review (to confirm when built)
 

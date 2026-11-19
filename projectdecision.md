@@ -516,6 +516,21 @@ All 100 dev cases labelled (some saved several times; the latest save counts).
 
 ---
 
+## 19 Nov 2026 — Golden run complete; relabel done
+
+### 63. Golden agent run finished (You + Claude)
+- After a five-week pause, `make run-golden` resumed from the cache at case 92.
+- Around case 180 a **dropped internet connection** ("Connection reset by peer") crashed the run: the client retried rate limits and server errors, but not network errors.
+- Fix: network errors are now retried with back-off like any other temporary failure. This doesn't change the frozen agent's prompts, model or cache keys.
+- Resumed: **200/200 golden cases, 0 errors.** Golden results stay uninspected until the blind ratings are done.
+
+### 64. Blind relabel of 40 golden cases (You)
+- About five weeks after the first golden labels, with the old labels not consulted.
+- `src/eval/self_agreement.py` (`make self-agreement`) compares the two labellings, giving agreement and Cohen's κ for intent, escalate yes/no and reason, plus a list of every changed case. Output: `docs/self_agreement.md`.
+- This is the ceiling for any system: no model can match a label more reliably than the labeller matches themself.
+
+---
+
 ## Next
 
 - **You:** run `make run-golden` once a day until complete; the 40-case relabel on another day; then `make baselines-golden` and `make score-golden`.

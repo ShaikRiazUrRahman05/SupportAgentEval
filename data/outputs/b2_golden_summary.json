@@ -1,0 +1,30 @@
+{
+  "system": "b2",
+  "set": "golden",
+  "n": 108,
+  "complete": false,
+  "seconds": 36.4,
+  "routes": {
+    "escalate": 59,
+    "auto": 49
+  },
+  "reasons": {
+    "repeat_contact": 12,
+    "high_anger": 12,
+    "conduct_complaint": 12,
+    "legal_or_safety": 1,
+    "unclear_need": 5,
+    "none": 49,
+    "money_dispute": 15,
+    "account_security": 2
+  },
+  "cases_with_errors": 0,
+  "drafts_failing_checks": 0,
+  "llm": {
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "cache_hits": 200,
+    "live_calls": 18,
+    "errors": 0
+  }
+}
