@@ -529,6 +529,16 @@ All 100 dev cases labelled (some saved several times; the latest save counts).
 - `src/eval/self_agreement.py` (`make self-agreement`) compares the two labellings, giving agreement and Cohen's κ for intent, escalate yes/no and reason, plus a list of every changed case. Output: `docs/self_agreement.md`.
 - This is the ceiling for any system: no model can match a label more reliably than the labeller matches themself.
 
+### 65. Golden results; judge v1 fails validation; judge v2 (You + Claude)
+- `make score-golden` (agent final; B2 at 108/200):
+    - agent escalation **recall 89%** (82–96), precision 56%, auto-handled 41%, **1 missed critical case**, intent accuracy 65%;
+    - B1 (TF-IDF + LR) recall 23%, 13 missed critical; B2 partial recall 79%.
+- `make agreement`, on 45 drafts both you and judge v1 graded: **κ ≈ 0** on overall. You passed 73%, the judge 96%, and it passed all 12 drafts you failed. **Judge v1 is rejected; its pass rates are not reported as quality.**
+- **Fix without fitting the test:** your 60 ratings were split once, at random (seed), into **20 calibration / 40 test** (`src/eval/judge_calibration.py`, saved in `data/golden/rating_v1_split.json`).
+- Only the calibration drafts were inspected (13 had v1 verdicts, 9 disagreed). The pattern: v1 missed guessed causes, specific resources described as existing, offered outcomes (refunds or replacements), statements of company intent, jokes, and drafts that misread the customer.
+- `prompts/judge_v2.md` makes those explicit and tells the judge to prefer the stricter answer when unsure.
+- `make judge-v2` judges only the rated drafts with v2 and reports v1 vs v2 agreement **on the 40 held-out test drafts only**.
+
 ---
 
 ## Next

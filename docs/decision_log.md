@@ -36,6 +36,7 @@ The full chronological history (commands, files, fixes) is in `../projectdecisio
 28. **Headline metrics come with 95% bootstrap intervals and a natural-traffic version.** With about 100 escalations in golden, recall is uncertain by several points, and the enriched slices would otherwise flatter it.
 29. **The judge is a different model family (Qwen) from the agent (gpt-oss), and is validated against blind human ratings before its numbers are used.** A model grading its own family's output tends to be lenient. The human never sees which system wrote a draft or what the judge said, and the overall verdict is computed from three narrower questions, which are easier to agree on than a 1–5 score.
 30. **Self-agreement is measured with a delayed, blind relabel of 40 golden cases.** Five weeks apart and without looking at the first labels, so memory can't inflate it. It sets the realistic ceiling for every metric scored against golden.
+31. **The judge is fixed on a calibration split and re-validated only on held-out drafts.** Rewriting the judge after seeing all its disagreements and re-measuring on the same drafts would inflate agreement exactly the way tuning on golden inflates accuracy. The 20/40 split was fixed before the rewrite; only the 20 were inspected.
 
 ## Candidates from the plan and repo review (to confirm when built)
 

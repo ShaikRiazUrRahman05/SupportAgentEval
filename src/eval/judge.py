@@ -39,8 +39,8 @@ def parse_verdict(out: dict) -> dict:
     return v
 
 
-def judge_one(llm: LLMClient, customer_text: str, ideal_action: str, draft: str) -> dict:
-    return parse_verdict(llm.complete_json(SYSTEM, judge_user(customer_text, ideal_action, draft)))
+def judge_one(llm: LLMClient, customer_text: str, ideal_action: str, draft: str, system: str | None = None) -> dict:
+    return parse_verdict(llm.complete_json(system or SYSTEM, judge_user(customer_text, ideal_action, draft)))
 
 
 def main() -> None:
@@ -51,6 +51,9 @@ def main() -> None:
     ap.add_argument("--limit", type=int)
     ap.add_argument("--offline", action="store_true")
     ap.add_argument("--provider", help="override judge provider (e.g. mock, for tests)")
+    ap.add_argument("--prompt", default="prompts/judge.md", help="judge instructions (v1: prompts/judge.md)")
+    ap.add_argument("--tag", default="", help="suffix for output files, e.g. v2 -> judge_v2_<system>_<set>.jsonl")
+    ap.add_argument("--only-rated", action="store_true", help="judge only the drafts in your blind rating sample")
     a = ap.parse_args()
     cfg = yaml.safe_load(open(a.config))
     if a.provider:
@@ -61,6 +64,7 @@ def main() -> None:
     labels = latest_labels(d / f"{a.which}_v{g['version']}_labels.jsonl")
     out_dir = Path(cfg["agent"]["outputs_dir"])
     llm = LLMClient.for_judge(cfg, offline=a.offline)
+    prompt = Path(a.prompt).read_text()
     summary = {}
     for system in a.system or cfg["judge"]["systems"]:
         src = out_dir / f"{system}_{a.which}.jsonl"
@@ -68,6 +72,10 @@ def main() -> None:
             print(f"skip {system}: no outputs yet ({src})")
             continue
         recs = [r for r in read_jsonl(src) if r["case_id"] in labels and r.get("draft")]
+        if a.only_rated:
+            from src.eval.rating import rating_paths
+            rated = {k["case_id"] for k in read_jsonl(rating_paths(cfg)["key"]) if k["system"] == system}
+            recs = [r for r in recs if r["case_id"] in rated]
         recs.sort(key=lambda r: cases[r["case_id"]]["order"])
         if a.limit:
             recs = recs[: a.limit]
@@ -76,14 +84,14 @@ def main() -> None:
             row = {"case_id": r["case_id"], "system": system, "route": r["route"]}
             try:
                 row.update(judge_one(llm, cases[r["case_id"]]["customer_text"],
-                                     labels[r["case_id"]]["ideal_action"], r["draft"]))
+                                     labels[r["case_id"]]["ideal_action"], r["draft"], prompt))
             except DailyLimitReached as e:
                 stopped = str(e)
                 break
             except LLMError as e:
                 row["error"] = str(e)[:300]
             rows.append(row)
-        (out_dir / f"judge_{system}_{a.which}.jsonl").write_text(
+        (out_dir / f"judge{('_' + a.tag) if a.tag else ''}_{system}_{a.which}.jsonl").write_text(
             "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows))
         ok = [x for x in rows if "error" not in x]
         summary[system] = {"judged": len(ok), "of": len(recs), "errors": len(rows) - len(ok),
