@@ -133,7 +133,7 @@ Auto-sent replies carry an `^AI` sign-off instead of agent initials, so customer
 | Human ceiling | 40-case blind relabel after five weeks | Upper bound for any system scored against one labeller |
 | Judge validation | 60 blind human ratings; judge revised on 20, tested on 40 held-out | Avoids trusting an unvalidated metric |
 
-All design decisions and their rationale: [docs/decision_log.md](docs/decision_log.md). Full chronological engineering log: [projectdecision.md](projectdecision.md).
+All design decisions and their rationale: [docs/decision_log.md](docs/decision_log.md).
 
 ## Getting started
 

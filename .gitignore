@@ -14,3 +14,4 @@ __pycache__/
 # offline test runs with the mock LLM are never results
 data/outputs/*_mock_*
 cache/llm/mock__*
+projectdecision.md
