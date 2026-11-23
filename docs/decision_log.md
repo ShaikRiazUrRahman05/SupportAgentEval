@@ -1,9 +1,28 @@
 # Decision log
 
-The non-obvious decisions, and why. This becomes the 10–15 item deliverable; candidates are trimmed at the end.
-The full chronological history (commands, files, fixes) is in `../projectdecision.md`.
+The 15 decisions that shaped the project most: what was decided, what else was considered, and what the evidence showed. The full list of 31 decisions follows below; the chronological engineering log is [`../projectdecision.md`](../projectdecision.md).
 
-## Made so far
+## The 15 key decisions
+
+| # | Decision | Alternatives considered | Why / evidence | Outcome |
+| --- | --- | --- | --- | --- |
+| 1 | **@AmazonHelp** as the brand | AppleSupport, SpotifyCares | Fewest redirect-only replies (37% vs 59% / 48%), so retrieval has real content to ground on | 58,801 usable cases |
+| 2 | **Thread = names the brand OR the brand replied** | Filter on the literal handle | Handles are anonymised; the literal filter kept 22k of 78k threads | +56k threads recovered |
+| 3 | **Time-based split**; test only on the final week | Random split | Prevents leakage within one outage or promotion | Honest test, but on a Black Friday week (stated as a caveat) |
+| 4 | **Intents from two agreeing methods** (TF-IDF + NMF and MiniLM clusters), then designed by hand | Read intents off one clustering | The methods disagree a lot (ARI 0.10); only shared groups are trusted | 15 intents + `other`, each with cluster evidence |
+| 5 | **Policy and labelling guide written before labelling**, and fed verbatim to the LLM | Label first, write rules later; separate prompt rules | The human and the model follow identical rules; gaps get fixed in the policy (v1.1) | Disagreements are real findings, not instruction mismatches |
+| 6 | **Golden = 140 stratified + 40 risk-enriched + 20 hard**, labelled blind | Pure random sample | Random gives too few escalations to measure recall; enrichment uses a list independent of the agent's rules | 74 escalations; headline also reported on natural traffic |
+| 7 | **A label checker that flags rule violations but never suggests labels** | Manual review only; model-assisted labelling | Keeps the labels the human's judgement while catching contradictions | 31 golden contradictions fixed before testing |
+| 8 | **Three-layer router, any layer escalates, first reason recorded** | A single LLM decision | Rules for clear cases, the LLM for nuance, gates for uncertainty; every decision auditable | Significantly safer than LLM-only (p = 0.016) |
+| 9 | **Sentiment gate (−2 → escalate), adopted after measuring both sides on dev** | A lower confidence threshold; prompt changes | 6 of 9 dev misses were anger the model saw but didn't act on; thresholds couldn't catch them | Dev recall 83% → 94%; on golden it is the entire gain over B2 |
+| 10 | **Agent frozen before golden; `--final` required; no peeking at partial results** | Iterate on golden | Any golden-informed fix turns the test into a second dev set | The golden numbers are untuned; v2 fixes are deferred to fresh data |
+| 11 | **B2 ablation: the same LLM without retrieval or gates** | Compare only against weak baselines | Isolates what the agent's extra components add | Routing gain proven; retrieval showed no reply-quality gain |
+| 12 | **Paired statistics and intervals everywhere** (bootstrap, exact McNemar, Wilson, κ) | Point estimates | With 200 cases, differences of a few points are noise | Separates the real gain (p = 0.016) from noise (reply quality) |
+| 13 | **Blind, delayed relabel of 40 cases (5 weeks)** | No ceiling measurement | Defines what "good" can mean against one labeller | Self-agreement 82% on escalation, 72% on intent |
+| 14 | **Judge from a different family, validated on blind ratings; fixed on a calibration split, tested on held-out drafts** | Trust the judge; tune it on all ratings | Unvalidated, it overstated quality; tuning on the test drafts would inflate κ | v1 κ 0.20 (≈ 0 on agent+B2), v2 no better; quality reported from human ratings |
+| 15 | **Zero-cost, cached, reproducible runs** (free tier, a committed cache, resumable runs, CI that re-scores) | A paid API; uncached runs | Anyone can verify every number offline; CI checks the results still reproduce | $0 API cost; results re-score byte for byte |
+
+## All decisions (chronological)
 
 1. **Brand = @AmazonHelp, chosen on reply content, not just volume.** Of the three brands profiled, it had the lowest share of brand replies that only redirect (37% vs 59% AppleSupport, 48% SpotifyCares, keyword measure), so there is more real resolution content to ground drafts on. Volume (78k opening messages) and problem variety were secondary reasons. `scripts/profile_brands.py`.
 2. **The unit of work is a case, not a tweet.** A case is the customer's opening message (their consecutive tweets before the brand's first reply, merged) plus that first reply. Mid-thread customer tweets ("yes I did that already") are never treated as new requests.
@@ -37,8 +56,3 @@ The full chronological history (commands, files, fixes) is in `../projectdecisio
 29. **The judge is a different model family (Qwen) from the agent (gpt-oss), and is validated against blind human ratings before its numbers are used.** A model grading its own family's output tends to be lenient. The human never sees which system wrote a draft or what the judge said, and the overall verdict is computed from three narrower questions, which are easier to agree on than a 1–5 score.
 30. **Self-agreement is measured with a delayed, blind relabel of 40 golden cases.** Five weeks apart and without looking at the first labels, so memory can't inflate it. It sets the realistic ceiling for every metric scored against golden.
 31. **The judge is fixed on a calibration split and re-validated only on held-out drafts.** Rewriting the judge after seeing all its disagreements and re-measuring on the same drafts would inflate agreement exactly the way tuning on golden inflates accuracy. The 20/40 split was fixed before the rewrite; only the 20 were inspected.
-
-## Candidates from the plan and repo review (to confirm when built)
-
-- Router thresholds (`low_confidence_max`, `min_similarity`) tuned on dev for escalation recall ≥ 0.90 at the highest auto-handle rate.
-- README numbers generated from the results file and checked by a test.
