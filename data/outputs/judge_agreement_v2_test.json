@@ -1,0 +1,44 @@
+{
+  "judge": "v2",
+  "split": "test",
+  "n_rated": 40,
+  "n_paired": 40,
+  "per_question": {
+    "overall": {
+      "agreement": 0.625,
+      "kappa": 0.038
+    },
+    "does_action": {
+      "agreement": 0.575,
+      "kappa": 0.291
+    },
+    "unsupported_claim": {
+      "agreement": 0.675,
+      "kappa": 0.015
+    },
+    "tone_ok": {
+      "agreement": 0.875,
+      "kappa": 0.0
+    }
+  },
+  "confusion_overall": {
+    "labels": [
+      "pass",
+      "fail"
+    ],
+    "rows_human_cols_judge": [
+      [
+        22,
+        6
+      ],
+      [
+        9,
+        3
+      ]
+    ]
+  },
+  "pass_rate": {
+    "human": 0.7,
+    "judge": 0.775
+  }
+}

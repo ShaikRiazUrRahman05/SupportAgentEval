@@ -86,84 +86,84 @@
       }
     },
     "b2": {
-      "n": 108,
-      "complete": false,
+      "n": 200,
+      "complete": true,
       "overall": {
-        "escalation_recall": 0.7857142857142857,
-        "escalation_precision": 0.559322033898305,
-        "escalation_f1": 0.6534653465346535,
-        "auto_handled": 0.4537037037037037,
-        "missed_critical": 0,
-        "reason_accuracy": 0.696969696969697,
-        "intent_accuracy": 0.6666666666666666,
-        "intent_macro_f1": 0.5586821266968326
+        "escalation_recall": 0.7972972972972973,
+        "escalation_precision": 0.5619047619047619,
+        "escalation_f1": 0.659217877094972,
+        "auto_handled": 0.475,
+        "missed_critical": 1,
+        "reason_accuracy": 0.6779661016949152,
+        "intent_accuracy": 0.65,
+        "intent_macro_f1": 0.5765702183240999
       },
       "overall_ci": {
         "escalation_recall": [
-          0.6578759398496241,
-          0.9047619047619048
+          0.6985985940879597,
+          0.8823720397249808
         ],
         "escalation_precision": [
-          0.43103448275862066,
-          0.6851851851851852
+          0.4636195286195286,
+          0.6577110615770407
         ],
         "auto_handled": [
-          0.3701388888888889,
-          0.5462962962962963
+          0.405,
+          0.54
         ],
         "intent_accuracy": [
-          0.5833333333333334,
-          0.7502314814814802
+          0.58,
+          0.715
         ]
       },
       "stratified": {
-        "escalation_recall": 0.8076923076923077,
-        "escalation_precision": 0.5526315789473685,
-        "escalation_f1": 0.6562500000000001,
-        "auto_handled": 0.4794520547945205,
-        "missed_critical": 0,
-        "reason_accuracy": 0.7142857142857143,
-        "intent_accuracy": 0.6575342465753424,
-        "intent_macro_f1": 0.5580671779201192
+        "escalation_recall": 0.7659574468085106,
+        "escalation_precision": 0.5454545454545454,
+        "escalation_f1": 0.6371681415929202,
+        "auto_handled": 0.5285714285714286,
+        "missed_critical": 1,
+        "reason_accuracy": 0.7222222222222222,
+        "intent_accuracy": 0.6857142857142857,
+        "intent_macro_f1": 0.5993955634853827
       },
       "natural_traffic": {
-        "escalation_recall": 0.794046044759827,
-        "escalation_precision": 0.5247349024209147,
-        "escalation_f1": 0.6318921648140196,
-        "auto_handled": 0.4913906908906753,
-        "missed_critical": 0,
-        "reason_accuracy": 0.7142857142857143,
-        "intent_accuracy": 0.6647865286947305,
-        "intent_macro_f1": 0.5580671779201192
+        "escalation_recall": 0.7544643394768653,
+        "escalation_precision": 0.5360765343891147,
+        "escalation_f1": 0.6267924350436836,
+        "auto_handled": 0.5438139008925046,
+        "missed_critical": 1,
+        "reason_accuracy": 0.7222222222222222,
+        "intent_accuracy": 0.6928085927768267,
+        "intent_macro_f1": 0.5993955634853827
       },
       "natural_traffic_ci": {
         "escalation_recall": [
-          0.621720661765144,
-          0.9475230749020535
+          0.623282174851925,
+          0.8766590417256899
         ],
         "escalation_precision": [
-          0.3637532286559305,
-          0.6822880885324428
+          0.41144372277894686,
+          0.6564705961895826
         ],
         "auto_handled": [
-          0.36879073151835956,
-          0.6052772184221734
+          0.45756056449936755,
+          0.6298414093849944
         ],
         "intent_accuracy": [
-          0.5496478998212698,
-          0.7686934003351333
+          0.6098067247112323,
+          0.7697140768659259
         ]
       },
       "judge": {
         "all_drafts": {
-          "n": 108,
-          "pass": 0.9074074074074074,
-          "unsupported_claim": 0.018518518518518517
+          "n": 200,
+          "pass": 0.905,
+          "unsupported_claim": 0.015
         },
         "auto_sent": {
-          "n": 49,
-          "pass": 0.9183673469387755,
-          "unsupported_claim": 0.02040816326530612
+          "n": 95,
+          "pass": 0.9157894736842105,
+          "unsupported_claim": 0.021052631578947368
         },
         "errors": 0
       }
@@ -239,14 +239,14 @@
       },
       "judge": {
         "all_drafts": {
-          "n": 43,
-          "pass": 0.3488372093023256,
-          "unsupported_claim": 0.16279069767441862
+          "n": 200,
+          "pass": 0.465,
+          "unsupported_claim": 0.135
         },
         "auto_sent": {
-          "n": 33,
-          "pass": 0.36363636363636365,
-          "unsupported_claim": 0.18181818181818182
+          "n": 165,
+          "pass": 0.4727272727272727,
+          "unsupported_claim": 0.1393939393939394
         },
         "errors": 0
       }

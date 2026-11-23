@@ -1,0 +1,72 @@
+{
+  "paired_agent_vs_b2": {
+    "n_cases": 200,
+    "n_gold_escalate": 74,
+    "recall_agent": 0.8918918918918919,
+    "recall_b2": 0.7972972972972973,
+    "caught_only_by_agent": 7,
+    "caught_only_by_b2": 0,
+    "mcnemar_exact_p": 0.015625,
+    "unneeded_escalations_agent": 52,
+    "unneeded_escalations_b2": 46,
+    "n_gold_no": 126
+  },
+  "human_quality": {
+    "agent": {
+      "n": 25,
+      "pass": 0.68,
+      "pass_ci": [
+        0.48409913734576715,
+        0.8279501248310887
+      ],
+      "unsupported_claim": 0.32
+    },
+    "b1": {
+      "n": 15,
+      "pass": 0.4,
+      "pass_ci": [
+        0.19824228082594664,
+        0.642535572434923
+      ],
+      "unsupported_claim": 0.4666666666666667
+    },
+    "b2": {
+      "n": 20,
+      "pass": 0.8,
+      "pass_ci": [
+        0.5839782779742401,
+        0.9193436467288
+      ],
+      "unsupported_claim": 0.15
+    }
+  },
+  "false_escalations": {
+    "n_unneeded": 52,
+    "by_cause": {
+      "layer 1: high_anger": 9,
+      "layer 2: unclear_need": 9,
+      "layer 2: conduct_complaint": 7,
+      "layer 2: money_dispute": 6,
+      "layer 1: repeat_contact": 5,
+      "layer 3: high_anger": 5,
+      "layer 2: high_anger": 3,
+      "layer 1: money_dispute": 3,
+      "layer 2: repeat_contact": 2,
+      "layer 1: legal_or_safety": 1,
+      "layer 2: account_security": 1,
+      "layer 3: low_confidence": 1
+    },
+    "anger_gate": {
+      "fired": 12,
+      "correct": 7,
+      "recall_precision_with_gate": [
+        0.8918918918918919,
+        0.559322033898305
+      ],
+      "recall_precision_without_gate": [
+        0.7972972972972973,
+        0.5566037735849056
+      ]
+    }
+  }
+}

@@ -1,7 +1,7 @@
 # Run from the repo root with the virtual environment active:  source .venv/bin/activate
 PY ?= python
 
-.PHONY: setup data test profile clean intents intents-tfidf intents-embed intents-report sample label index index-tfidf smoke run-dev baselines-dev check-golden check-dev run-golden baselines-golden score-dev score-golden judge-smoke judge-golden rating-sample rate agreement self-agreement judge-v2
+.PHONY: setup data test profile clean intents intents-tfidf intents-embed intents-report sample label index index-tfidf smoke run-dev baselines-dev check-golden check-dev run-golden baselines-golden score-dev score-golden judge-smoke judge-golden rating-sample rate agreement self-agreement judge-v2 analysis
 
 setup:            ## install pinned dependencies
 	$(PY) -m pip install -r requirements.txt
@@ -92,6 +92,9 @@ judge-v2:         ## Phase 5: stricter judge v2 on your rated drafts; agreement 
 	$(PY) -m src.eval.judge --set golden --prompt prompts/judge_v2.md --tag v2 --only-rated
 	$(PY) -m src.eval.agreement --split test
 	$(PY) -m src.eval.agreement --tag v2 --split test
+
+analysis:         ## Phase 5: paired agent-vs-B2 test, human-rated quality per system, false-escalation breakdown
+	$(PY) -m src.eval.analysis
 
 clean:            ## remove generated data (raw extracts are kept)
 	rm -rf data/processed/*
