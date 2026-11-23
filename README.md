@@ -249,7 +249,7 @@ SupportAgentEval/
 - **Judge reliability.** Neither judge version agreed well with human ratings (κ ≤ 0.2), so automated quality scores are not used as results.
 - **Rule precision.** Some layer-1 rules over-match, for example "placed over 1100 orders" → repeat contact, an expected-delivery date read as "marked delivered", and the all-caps anger rule firing on titles like "GREASE IS THE WORD". The agent was frozen before golden, so these are recorded for v2 rather than fixed.
 
-## Roadmap
+## Future Improvements
 
 - [ ] **Agent v2:** keep the routing, draft without retrieved examples; tune on dev and test on a fresh labelled batch (golden v1 has been seen).
 - [ ] **Reduce unnecessary escalations:** 46 of 52 come from the rules and the LLM's policy decisions; tighten the over-matching rules and calibrate both.
