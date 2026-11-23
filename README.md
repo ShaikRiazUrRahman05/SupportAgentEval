@@ -247,7 +247,7 @@ SupportAgentEval/
 - **Partial PII masking.** Customer first names used by human agents are not masked; that would need NER.
 - **Judge reliability.** Neither judge version agreed with human ratings (κ ≤ 0.1), so automated quality scores are not used as results.
 
-## Roadmap
+## Future Improvements
 
 - [ ] **Agent v2:** keep the routing, draft without retrieved examples; tune on dev and test on a fresh labelled batch (golden v1 has been seen).
 - [ ] **Reduce unnecessary escalations:** 46 of 52 come from the rules and the LLM's policy decisions; calibrate both.
