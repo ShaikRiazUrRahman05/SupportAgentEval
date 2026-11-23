@@ -3,7 +3,7 @@ PY ?= python
 
 .PHONY: setup data test profile clean intents intents-tfidf intents-embed intents-report sample label index index-tfidf smoke run-dev baselines-dev check-golden check-dev run-golden baselines-golden score-dev score-golden judge-smoke judge-golden rating-sample rate agreement self-agreement judge-v2 analysis
 
-setup:            ## install pinned dependencies
+setup:            ## install dependencies (version ranges in requirements.txt)
 	$(PY) -m pip install -r requirements.txt
 
 data:             ## Phase 1: brand extract -> cleaned, masked, time-split cases + docs/data_report.md

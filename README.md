@@ -6,9 +6,10 @@
 
 <p align="center">
   <img alt="Python" src="https://img.shields.io/badge/python-3.11%2B-3776AB">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-63%20passing-2ea44f">
+  <a href="https://github.com/ShaikRiazUrRahman05/SupportAgentEval/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/ShaikRiazUrRahman05/SupportAgentEval/actions/workflows/tests.yml/badge.svg"></a>
   <img alt="API cost" src="https://img.shields.io/badge/API%20cost-%240-2ea44f">
   <img alt="Reproducible" src="https://img.shields.io/badge/results-reproducible%20offline-informational">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-lightgrey">
 </p>
 
 <p align="center">
@@ -71,8 +72,8 @@ Golden set: 200 hand-labelled cases. The agent was frozen (commit `1662d0c`) bef
 ### Key findings
 
 1. **The agent's safety layers measurably improve routing.** On identical cases, the agent caught 7 escalations that B2 missed and missed none that B2 caught (exact McNemar test, *p* = 0.016), at the cost of 6 additional unnecessary escalations. The gain comes from a gate found through error analysis on dev: escalate when the model itself scores the customer as very negative.
-2. **Retrieval did not improve the replies.** Drafts built on retrieved past cases were rated acceptable less often (68% vs 80%) and contained more unsupported specifics (32% vs 15%), consistent with details being copied from past replies. The intervals overlap, so this is a direction rather than a significant result, but dev showed the same pattern.
-3. **An unvalidated LLM judge would have overstated quality by about 23 points.** Judge v1 rated 96% of drafts acceptable vs 73% by the human, with near-chance agreement (Cohen's κ ≈ 0). A stricter v2 prompt, written on a 20-draft calibration split and tested on 40 held-out drafts, reached κ = 0.04. Details: [docs/judge_validation.md](docs/judge_validation.md).
+2. **Retrieval did not improve the replies.** Drafts built on retrieved past cases were rated acceptable less often (68% vs 80%) and contained more unsupported specifics (32% vs 15%). The intervals overlap, so this is a direction rather than a significant result, but dev showed the same pattern. Why is still open: the agent's drafts contain no invented timeframes (0 of 200, same as B2), so the extra claims are of other kinds, such as policies or resources described as fact. One hypothesis is that retrieved past replies nudge the model to state them.
+3. **The LLM judge could not be trusted.** On all 60 rated drafts, judge v1 rated 78% acceptable vs 65% by the human (Cohen's κ = 0.20, "poor"); on the agent and B2 drafts alone, it passed 96% vs the human's 73%. A stricter v2 prompt, written on a 20-draft calibration split and tested on the 40 held-out drafts, did no better (κ = 0.04 vs 0.08 for v1 on the same drafts). Details: [docs/judge_validation.md](docs/judge_validation.md).
 4. **The human ceiling is well below 100%.** On a blind relabel of 40 golden cases five weeks later, the labeller agreed with themself on escalation 82% of the time (κ 0.55) and on intent 72% (κ 0.67). Details: [docs/self_agreement.md](docs/self_agreement.md).
 
 ### What the headline number hides
@@ -245,12 +246,13 @@ SupportAgentEval/
 - **Small samples.** 200 golden cases and 60 rated drafts; the reply-quality comparison is directional, not significant.
 - **Narrow scope.** One brand, one atypical week (Black Friday 2017), English only.
 - **Partial PII masking.** Customer first names used by human agents are not masked; that would need NER.
-- **Judge reliability.** Neither judge version agreed with human ratings (κ ≤ 0.1), so automated quality scores are not used as results.
+- **Judge reliability.** Neither judge version agreed well with human ratings (κ ≤ 0.2), so automated quality scores are not used as results.
+- **Rule precision.** Some layer-1 rules over-match, for example "placed over 1100 orders" → repeat contact, an expected-delivery date read as "marked delivered", and the all-caps anger rule firing on titles like "GREASE IS THE WORD". The agent was frozen before golden, so these are recorded for v2 rather than fixed.
 
 ## Roadmap
 
 - [ ] **Agent v2:** keep the routing, draft without retrieved examples; tune on dev and test on a fresh labelled batch (golden v1 has been seen).
-- [ ] **Reduce unnecessary escalations:** 46 of 52 come from the rules and the LLM's policy decisions; calibrate both.
+- [ ] **Reduce unnecessary escalations:** 46 of 52 come from the rules and the LLM's policy decisions; tighten the over-matching rules and calibrate both.
 - [ ] **Second annotator** on 50 cases for inter-annotator agreement.
 - [ ] **Serving:** an API endpoint and a shadow-mode evaluation on live traffic.
 
@@ -266,3 +268,7 @@ SupportAgentEval/
 ## Author
 
 **Shaik Riaz Ur Rahman** · [GitHub](https://github.com/ShaikRiazUrRahman05)
+
+## License
+
+Code is released under the [MIT License](LICENSE). The dataset is not covered by this license; see the dataset's own terms on Kaggle.

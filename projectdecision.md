@@ -541,6 +541,28 @@ All 100 dev cases labelled (some saved several times; the latest save counts).
 
 ---
 
+## 23 Nov 2026 — Final runs, analyses, and pre-release review
+
+### 66. All golden runs complete; final analyses (You + Claude)
+- B2 finished (200/200). Judge v1 graded all 600 golden drafts; judge v2 graded the 60 rated drafts.
+- **Agent vs B2 on identical cases:** the agent caught 7 needed escalations B2 missed and missed none B2 caught (exact McNemar, p = 0.016), with 6 more unneeded escalations. The gain equals the anger gate: without it, the agent's recall is 80%, the same as B2.
+- **Human-rated quality:** agent 68%, B2 80%, B1 40% acceptable.
+- **Judge v2 did not improve agreement** on the 40 held-out drafts (κ 0.04 vs 0.08 for v1), so iteration stopped there.
+
+### 67. Pre-release review (Claude)
+- A clean checkout installs, passes all 63 tests, and re-scores `results_golden`, `analysis_golden`, `self_agreement` and `results_dev` byte for byte.
+- **`docs/judge_validation.md` was stale** (generated on 45 drafts before B1 was judged). Regenerated on all 60: judge 78% vs human 65% acceptable, κ = 0.20. The README was corrected, keeping the 45-draft agent+B2 figure (96% vs 73%) labelled as such.
+- **Retrieval hypothesis checked:** no agent or B2 draft contains a timeframe absent from the tweet (0/200 each), so the README now calls the copying explanation a hypothesis.
+- **Rule precision bugs found** among the layer-1 false escalations:
+    - "1100 orders" → repeat contact;
+    - an expected-delivery date read as "marked delivered";
+    - the all-caps rule firing on titles.
+    They're recorded under Limitations for v2; the frozen agent is unchanged.
+- **Added:** a GitHub Actions workflow (tests + an offline reproduction check of the committed results), an MIT `LICENSE` for the code, and a License section.
+- **Removed:** the stray root files `golden_check.txt` (stale checker output) and `phase2_results.zip` (contained `data/processed/` files the `.gitignore` excludes).
+
+---
+
 ## Next
 
 - **You:** run `make run-golden` once a day until complete; the 40-case relabel on another day; then `make baselines-golden` and `make score-golden`.

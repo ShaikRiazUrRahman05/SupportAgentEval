@@ -1,0 +1,26 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install dependencies (CPU-only PyTorch keeps the install small)
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+      - name: Run tests
+        run: python -m pytest -q
+      - name: Check committed results reproduce offline
+        run: |
+          make score-golden analysis self-agreement agreement > /dev/null
+          git diff --exit-code docs/results_golden.md docs/analysis_golden.md docs/self_agreement.md docs/judge_validation.md

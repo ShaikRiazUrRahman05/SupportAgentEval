@@ -1,22 +1,24 @@
 {
+  "judge": "v1",
+  "split": "all",
   "n_rated": 60,
-  "n_paired": 45,
+  "n_paired": 60,
   "per_question": {
     "overall": {
-      "agreement": 0.689,
-      "kappa": -0.082
+      "agreement": 0.667,
+      "kappa": 0.197
     },
     "does_action": {
-      "agreement": 0.556,
-      "kappa": 0.179
+      "agreement": 0.5,
+      "kappa": 0.194
     },
     "unsupported_claim": {
-      "agreement": 0.733,
-      "kappa": -0.042
+      "agreement": 0.7,
+      "kappa": 0.043
     },
     "tone_ok": {
-      "agreement": 1.0,
-      "kappa": NaN
+      "agreement": 0.9,
+      "kappa": 0.0
     }
   },
   "confusion_overall": {
@@ -26,17 +28,17 @@
     ],
     "rows_human_cols_judge": [
       [
-        31,
-        2
+        33,
+        6
       ],
       [
-        12,
-        0
+        14,
+        7
       ]
     ]
   },
   "pass_rate": {
-    "human": 0.733,
-    "judge": 0.956
+    "human": 0.65,
+    "judge": 0.783
   }
 }
