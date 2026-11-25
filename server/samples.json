@@ -1,0 +1,145 @@
+[
+ {
+  "text": "been a customer since 2002 and placed well over 1100 orders and today marks the worst customer service experience. Guess it was a good run",
+  "route": "escalate",
+  "reason": "repeat_contact",
+  "layer": 1,
+  "intent": "service_complaint",
+  "confidence": 4,
+  "sentiment": -1,
+  "rationale": "The customer is expressing dissatisfaction with Amazon's service, which maps to the service_complaint intent; no escalation triggers are present.",
+  "draft": "We’re really sorry to hear this, and appreciate your long‑time loyalty. Could you share a bit more about what happened so we can help?"
+ },
+ {
+  "text": "Dear <USER>, here's a prime user from 5 years. After 2 lost items, 2 cancelled and 1 broken I will no longer be a prime user. Disappointed.",
+  "route": "escalate",
+  "reason": "high_anger",
+  "layer": 2,
+  "intent": "service_complaint",
+  "confidence": 4,
+  "sentiment": -2,
+  "rationale": "Customer complains about multiple order failures and threatens to cancel Prime, indicating a service complaint with churn threat, triggering high anger escalation.",
+  "draft": "I’m sorry to hear about the lost, cancelled and broken items. Could you share more details about the orders without posting account info?"
+ },
+ {
+  "text": "couriers make deliveries feel like a game of chance - lost my niece's christmas present today, support basically told us ¯\\_(ツ)_/¯",
+  "route": "escalate",
+  "reason": "conduct_complaint",
+  "layer": 2,
+  "intent": "courier_conduct",
+  "confidence": 4,
+  "sentiment": -2,
+  "rationale": "The customer complains about the courier's behavior and lost package, fitting courier_conduct and requires escalation for conduct complaint.",
+  "draft": "I'm very sorry to hear that. Please share your order details so we can investigate: <URL>"
+ },
+ {
+  "text": "Struggling to enable <USER> KASA skill on <USER> i enter my login details but it just goes back to homescreen & asks me to enable again. Any help? <USER> <USER> #Echo #Alexa",
+  "route": "auto",
+  "reason": "none",
+  "layer": null,
+  "intent": "device_app_support",
+  "confidence": 5,
+  "sentiment": 0,
+  "rationale": "User cannot enable KASA skill on Alexa, a device/app support issue with no escalation triggers.",
+  "draft": "Sorry you’re stuck enabling the KASA skill. Please try the troubleshooting steps here: <URL>"
+ },
+ {
+  "text": "Found 7 orders where refund money has not been processed. 5 from 2017, one each from 2016 and 2015. Beware Heavy Amazon Users. Check for status \"Your refund will be processed when we receive your item.\"",
+  "route": "escalate",
+  "reason": "money_dispute",
+  "layer": 1,
+  "intent": "refund_or_return",
+  "confidence": 5,
+  "sentiment": -2,
+  "rationale": "Customer reports multiple overdue refunds spanning years, indicating a money dispute that requires escalation.",
+  "draft": "I'm sorry for the delay with your refunds. Please report this to our support team here: <URL> so we can investigate each order for you."
+ },
+ {
+  "text": "Love on this Amazon thing it says Spot’s scratch post is delayed and they recommend waiting until it arrives. GREAT recommendation!!!",
+  "route": "auto",
+  "reason": "none",
+  "layer": null,
+  "intent": "delivery_late_or_missing",
+  "confidence": 4,
+  "sentiment": -1,
+  "rationale": "The customer is complaining that a product (Spot’s scratch post) is delayed and asks to wait, which maps to delivery_late_or_missing; no escalation triggers are present.",
+  "draft": "We’re sorry for the delay with your Spot’s scratch post. You can check the latest status or request help here: <URL>"
+ },
+ {
+  "text": "Dag nabbit. I have a print deadline and <USER> sends me used filament. <URL>",
+  "route": "auto",
+  "reason": "none",
+  "layer": null,
+  "intent": "wrong_or_damaged_item",
+  "confidence": 5,
+  "sentiment": -1,
+  "rationale": "Customer received used filament, a damaged/wrong product, requiring a replacement or refund; no escalation criteria met.",
+  "draft": "Sorry to hear this – was the filament dispatched by Amazon or a Marketplace seller? Please let us know so we can help: <URL>"
+ },
+ {
+  "text": ", no reaction on email request on blocked account ..😡",
+  "route": "escalate",
+  "reason": "account_security",
+  "layer": 2,
+  "intent": "account_security",
+  "confidence": 4,
+  "sentiment": -2,
+  "rationale": "User reports a blocked account and no email response, indicating a security/access issue that requires escalation under account_security.",
+  "draft": "Sorry for the issue with your blocked account. To help us investigate, please visit <URL>."
+ },
+ {
+  "text": "best chat system in an app ever. Thank you",
+  "route": "auto",
+  "reason": "none",
+  "layer": null,
+  "intent": "praise_thanks",
+  "confidence": 5,
+  "sentiment": 2,
+  "rationale": "The message is a genuine thank you with no outstanding request, so it maps to praise_thanks and does not require escalation.",
+  "draft": "Thank you for the kind words! We’re glad you’re enjoying the chat in the app."
+ },
+ {
+  "text": "is there something wrong with your package tracking? It’s very inaccurate lately 🤔",
+  "route": "auto",
+  "reason": "none",
+  "layer": null,
+  "intent": "delivery_late_or_missing",
+  "confidence": 4,
+  "sentiment": 0,
+  "rationale": "Customer asks why package tracking is inaccurate, indicating a delivery tracking issue needing a delivery_late_or_missing response.",
+  "draft": "Sorry the tracking info isn’t accurate. Could you share your order number so we can look into it? You can also view tracking details here: <URL>"
+ },
+ {
+  "text": "Another amazing performance from <USER> #AmazonPrime order placed at 18:38 and delivered at 20:30... And I live a bit out in the sticks! #speedy ... Big thank you to the driver on this ice cold evening #Respect <URL>",
+  "route": "auto",
+  "reason": "none",
+  "layer": null,
+  "intent": "praise_thanks",
+  "confidence": 5,
+  "sentiment": 2,
+  "rationale": "The customer is expressing thanks and praise for fast delivery and the driver, with no request or issue.",
+  "draft": "We appreciate you!"
+ },
+ {
+  "text": "need urgent help with an order, emergency situation. Can you help please?",
+  "route": "escalate",
+  "reason": "unclear_need",
+  "layer": 2,
+  "intent": "other",
+  "confidence": 2,
+  "sentiment": 0,
+  "rationale": "The message is vague and does not specify a clear request, so intent is other with unclear need, requiring escalation for clarification.",
+  "draft": "I’m sorry you’re in an emergency. Could you tell us what’s happening with your order (without personal info) so we can help?"
+ },
+ {
+  "text": "Please update the result ? #AmazonRechargeQuiz @AmazonHelp <USER>",
+  "route": "escalate",
+  "reason": "low_confidence",
+  "layer": 3,
+  "intent": "other",
+  "confidence": 2,
+  "sentiment": 0,
+  "rationale": "Message is vague and does not specify a clear need, so intent is other with unclear flag.",
+  "draft": "We’re working on it—results for the Amazon Recharge Quiz will be shared soon. Please stay tuned."
+ }
+]

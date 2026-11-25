@@ -1,6 +1,6 @@
 # Decision log
 
-The 15 decisions that shaped the project most: what was decided, what else was considered, and what the evidence showed. The full list of 31 decisions follows below; the chronological engineering log is [`../projectdecision.md`](../projectdecision.md).
+The 15 decisions that shaped the project most: what was decided, what else was considered, and what the evidence showed. The full list of 31 decisions follows below.
 
 ## The 15 key decisions
 

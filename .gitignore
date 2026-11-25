@@ -3,6 +3,7 @@ data/raw/
 data/processed/
 *.csv
 *.csv.gz
+projectdecision.md
 # secrets
 .env
 # python
@@ -14,5 +15,8 @@ __pycache__/
 # offline test runs with the mock LLM are never results
 data/outputs/*_mock_*
 cache/llm/mock__*
-projectdecision.md
-projectdecision.md
+# website
+web/node_modules/
+web/dist/
+.vercel/
+local.db

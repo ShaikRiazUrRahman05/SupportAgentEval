@@ -1,0 +1,340 @@
+{
+ "n_cases": 200,
+ "systems": [
+  {
+   "key": "agent",
+   "name": "Agent",
+   "recall": 0.8918918918918919,
+   "recall_ci": [
+    0.8153846153846154,
+    0.958904109589041
+   ],
+   "precision": 0.559322033898305,
+   "auto": 0.41,
+   "missed_critical": 1,
+   "intent_accuracy": 0.65
+  },
+  {
+   "key": "b2",
+   "name": "Same LLM, no extra layers",
+   "recall": 0.7972972972972973,
+   "recall_ci": [
+    0.6985985940879597,
+    0.8823720397249808
+   ],
+   "precision": 0.5619047619047619,
+   "auto": 0.475,
+   "missed_critical": 1,
+   "intent_accuracy": 0.65
+  },
+  {
+   "key": "b1",
+   "name": "TF-IDF + logistic regression",
+   "recall": 0.22972972972972974,
+   "recall_ci": [
+    0.14285714285714285,
+    0.3250781249999996
+   ],
+   "precision": 0.4857142857142857,
+   "auto": 0.825,
+   "missed_critical": 13,
+   "intent_accuracy": 0.38
+  },
+  {
+   "key": "b0",
+   "name": "Never escalate",
+   "recall": 0.0,
+   "recall_ci": [
+    0.0,
+    0.0
+   ],
+   "precision": null,
+   "auto": 1.0,
+   "missed_critical": 18,
+   "intent_accuracy": 0.275
+  },
+  {
+   "key": "b0_always",
+   "name": "Always escalate",
+   "recall": 1.0,
+   "recall_ci": [
+    1.0,
+    1.0
+   ],
+   "precision": 0.37,
+   "auto": 0.0,
+   "missed_critical": 0,
+   "intent_accuracy": 0.275
+  }
+ ],
+ "natural_traffic": {
+  "recall": 0.8619943923287786,
+  "auto": 0.4675951820991103
+ },
+ "paired": {
+  "n_cases": 200,
+  "n_gold_escalate": 74,
+  "recall_agent": 0.8918918918918919,
+  "recall_b2": 0.7972972972972973,
+  "caught_only_by_agent": 7,
+  "caught_only_by_b2": 0,
+  "mcnemar_exact_p": 0.015625,
+  "unneeded_escalations_agent": 52,
+  "unneeded_escalations_b2": 46,
+  "n_gold_no": 126
+ },
+ "quality": {
+  "agent": {
+   "n": 25,
+   "pass": 0.68,
+   "pass_ci": [
+    0.48409913734576715,
+    0.8279501248310887
+   ],
+   "unsupported_claim": 0.32
+  },
+  "b1": {
+   "n": 15,
+   "pass": 0.4,
+   "pass_ci": [
+    0.19824228082594664,
+    0.642535572434923
+   ],
+   "unsupported_claim": 0.4666666666666667
+  },
+  "b2": {
+   "n": 20,
+   "pass": 0.8,
+   "pass_ci": [
+    0.5839782779742401,
+    0.9193436467288
+   ],
+   "unsupported_claim": 0.15
+  }
+ },
+ "unneeded": {
+  "n_unneeded": 52,
+  "by_cause": {
+   "layer 1: high_anger": 9,
+   "layer 2: unclear_need": 9,
+   "layer 2: conduct_complaint": 7,
+   "layer 2: money_dispute": 6,
+   "layer 1: repeat_contact": 5,
+   "layer 3: high_anger": 5,
+   "layer 2: high_anger": 3,
+   "layer 1: money_dispute": 3,
+   "layer 2: repeat_contact": 2,
+   "layer 1: legal_or_safety": 1,
+   "layer 2: account_security": 1,
+   "layer 3: low_confidence": 1
+  },
+  "anger_gate": {
+   "fired": 12,
+   "correct": 7,
+   "recall_precision_with_gate": [
+    0.8918918918918919,
+    0.559322033898305
+   ],
+   "recall_precision_without_gate": [
+    0.7972972972972973,
+    0.5566037735849056
+   ]
+  }
+ },
+ "judge_all": {
+  "judge": "v1",
+  "split": "all",
+  "n_rated": 60,
+  "n_paired": 60,
+  "per_question": {
+   "overall": {
+    "agreement": 0.667,
+    "kappa": 0.197
+   },
+   "does_action": {
+    "agreement": 0.5,
+    "kappa": 0.194
+   },
+   "unsupported_claim": {
+    "agreement": 0.7,
+    "kappa": 0.043
+   },
+   "tone_ok": {
+    "agreement": 0.9,
+    "kappa": 0.0
+   }
+  },
+  "confusion_overall": {
+   "labels": [
+    "pass",
+    "fail"
+   ],
+   "rows_human_cols_judge": [
+    [
+     33,
+     6
+    ],
+    [
+     14,
+     7
+    ]
+   ]
+  },
+  "pass_rate": {
+   "human": 0.65,
+   "judge": 0.783
+  }
+ },
+ "judge_v1_test": {
+  "judge": "v1",
+  "split": "test",
+  "n_rated": 40,
+  "n_paired": 40,
+  "per_question": {
+   "overall": {
+    "agreement": 0.65,
+    "kappa": 0.079
+   },
+   "does_action": {
+    "agreement": 0.55,
+    "kappa": 0.249
+   },
+   "unsupported_claim": {
+    "agreement": 0.7,
+    "kappa": 0.062
+   },
+   "tone_ok": {
+    "agreement": 0.925,
+    "kappa": 0.0
+   }
+  },
+  "confusion_overall": {
+   "labels": [
+    "pass",
+    "fail"
+   ],
+   "rows_human_cols_judge": [
+    [
+     23,
+     5
+    ],
+    [
+     9,
+     3
+    ]
+   ]
+  },
+  "pass_rate": {
+   "human": 0.7,
+   "judge": 0.8
+  }
+ },
+ "judge_v2_test": {
+  "judge": "v2",
+  "split": "test",
+  "n_rated": 40,
+  "n_paired": 40,
+  "per_question": {
+   "overall": {
+    "agreement": 0.625,
+    "kappa": 0.038
+   },
+   "does_action": {
+    "agreement": 0.575,
+    "kappa": 0.291
+   },
+   "unsupported_claim": {
+    "agreement": 0.675,
+    "kappa": 0.015
+   },
+   "tone_ok": {
+    "agreement": 0.875,
+    "kappa": 0.0
+   }
+  },
+  "confusion_overall": {
+   "labels": [
+    "pass",
+    "fail"
+   ],
+   "rows_human_cols_judge": [
+    [
+     22,
+     6
+    ],
+    [
+     9,
+     3
+    ]
+   ]
+  },
+  "pass_rate": {
+   "human": 0.7,
+   "judge": 0.775
+  }
+ },
+ "self_agreement": {
+  "intent": {
+   "agreement": 0.725,
+   "kappa": 0.67
+  },
+  "should_escalate": {
+   "agreement": 0.825,
+   "kappa": 0.548
+  },
+  "escalation_reason": {
+   "agreement": 0.775,
+   "kappa": 0.484
+  }
+ },
+ "examples": [
+  {
+   "kind": "Routine request answered automatically",
+   "text": "Struggling to enable <USER> KASA skill on <USER> i enter my login details but it just goes back to homescreen & asks me to enable again. Any help? <USER> <USER> #Echo #Alexa",
+   "intent": "device_app_support",
+   "route": "auto",
+   "reason": "none",
+   "layer": null,
+   "draft": "Sorry you\u2019re stuck enabling the KASA skill. Please try the troubleshooting steps here: <URL>",
+   "human_says": "auto",
+   "human_reason": "none",
+   "plain_llm_route": "auto"
+  },
+  {
+   "kind": "Caught by a policy rule",
+   "text": "My subscription changed from Amazon Pay Balance to Cash on Delivery. Talked to ur customer care several times but no support. Hv u started new business of earning interest on Customer's money lying in Pay Balance",
+   "intent": "billing_payment",
+   "route": "escalate",
+   "reason": "repeat_contact",
+   "layer": 1,
+   "draft": "I\u2019m sorry for the trouble. Please reach out to our support team so we can investigate this issue: <URL>",
+   "human_says": "escalate",
+   "human_reason": "repeat_contact",
+   "plain_llm_route": "escalate"
+  },
+  {
+   "kind": "Caught only by the anger gate (the plain LLM missed it)",
+   "text": "hello \u00ab Prime delivery \u00bb is worst and worst could you explain me why i pay a service for fast delivery And don\u2019t receive #mywifeBirthday ... #surprise is f****d !",
+   "intent": "delivery_late_or_missing",
+   "route": "escalate",
+   "reason": "high_anger",
+   "layer": 3,
+   "draft": "Sorry your Prime delivery missed your surprise. Could you tell us if the issue was with dispatch or the carrier? You can also share details here: <URL>",
+   "human_says": "escalate",
+   "human_reason": "high_anger",
+   "plain_llm_route": "auto"
+  },
+  {
+   "kind": "An unnecessary escalation: a rule over-matched",
+   "text": "been a customer since 2002 and placed well over 1100 orders and today marks the worst customer service experience. Guess it was a good run",
+   "intent": "service_complaint",
+   "route": "escalate",
+   "reason": "repeat_contact",
+   "layer": 1,
+   "draft": "We\u2019re really sorry to hear this, and appreciate your long\u2011time loyalty. Could you share a bit more about what happened so we can help?",
+   "human_says": "auto",
+   "human_reason": "none",
+   "plain_llm_route": "escalate"
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --color-desk: #e8edf1;
+  --color-panel: #f8fafb;
+  --color-ink: #18212c;
+  --color-slate: #566273;
+  --color-line: #c9d2db;
+  --color-auto: #1e7a6c;
+  --color-auto-soft: #d7ebe6;
+  --color-human: #c2731a;
+  --color-human-soft: #f4e3cd;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-cond: "IBM Plex Sans Condensed", "IBM Plex Sans", ui-sans-serif, sans-serif;
+}
+
+html {
+  background: var(--color-desk);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-human-soft);
+}
+
+/* the one orchestrated motion: a gate lighting up as the ticket passes it */
+@keyframes gate-on {
+  from { transform: scale(0.96); opacity: 0.4; }
+  to { transform: scale(1); opacity: 1; }
+}
+.gate-on {
+  animation: gate-on 320ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate-on { animation: none; }
+}

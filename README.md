@@ -5,6 +5,8 @@
 
 An LLM support agent for @AmazonHelp, plus the evaluation setup I used to figure out how much it can actually be trusted.
 
+**Live app: [LIVE_DEMO_URL](LIVE_DEMO_URL)**. Click "Try the demo inbox" to open a private demo account, no sign-up needed.
+
 Given a customer tweet, the agent:
 - classifies what the customer needs (15 intents + `other`),
 - drafts a reply in AmazonHelp's style, using similar past cases as reference,
@@ -72,6 +74,50 @@ Of the 52 unnecessary escalations, 18 came from the regex rules, 28 from the LLM
 
 More in [docs/analysis_golden.md](docs/analysis_golden.md).
 
+## The web app
+
+The agent is wrapped in a small support-inbox product, with a FastAPI backend, PostgreSQL, its own auth, and a React frontend.
+
+- **Inbox.** New customer tweets are triaged by the agent as they come in. Each ticket shows which layer escalated it and why, the customer's need, confidence and sentiment, and the drafted reply.
+- **Human actions.** On escalated tickets you send the draft, edit it, or mark that it didn't need a human. On auto-answered tickets you flag the ones that should have come to a person. Every action is stored.
+- **Dashboard.** Volume, automation rate, escalations by reason, needs by intent, and the **human override rate**: how often a person disagreed with the agent's routing. That's the shadow-mode metric from the evaluation's next steps.
+- **Evaluation page.** The results above, generated from the committed outputs.
+- **Demo login.** One click creates a private, throwaway account (deleted after 24 hours) with sample tickets from the test set, already triaged. Loading the samples doesn't use any model quota.
+
+```
+React SPA (web/)  ──JSON, httpOnly JWT cookie──▶  FastAPI (server/, entry asgi.py)  ──▶  PostgreSQL (Neon)
+  /  /login  /signup  /evaluation                   /api/auth      signup · login · logout · me · demo
+  /app  /app/tickets/:id  /app/dashboard            /api/tickets   list · create (AI triage) · samples · actions
+                                                    /api/stats     dashboard numbers
+                                                    triage: src/agent/live.py → Groq
+```
+
+- **Auth.** Passwords are hashed with scrypt (standard library). Sessions are signed JWTs in an httpOnly, SameSite=Lax cookie. All writes must be JSON, which blocks cross-site form posts.
+- **Ownership.** Every query is scoped to the signed-in user, so one account can never read another's tickets (there's a test for it).
+- **Rate limits.** Live triage is limited per account per day, with a lower limit for demo accounts, because the model runs on a free tier. When the daily model quota runs out, the app says so, and the samples and dashboard keep working.
+- **Agent differences.** The app runs the evaluated router but drafts without retrieved examples, because the evaluation showed retrieval didn't improve replies. That also keeps the 42K-case index out of the serverless bundle, so the "nothing similar in the history" gate isn't used. The evaluated agent in `src/agent/pipeline.py` is unchanged.
+- **API docs.** The interactive docs are at `/api/docs` (OpenAPI).
+
+Run it locally (SQLite, no setup needed):
+
+```bash
+make app-api                        # API on :3001, using GROQ_API_KEY from .env
+make app-web                        # site on http://localhost:5173
+DEMO_PROVIDER=mock make app-api     # work without a key (canned model answers)
+```
+
+### Deploying
+
+The app deploys to Vercel as one FastAPI function that also serves the built frontend. The database is a free Neon Postgres. In the Vercel project, set three environment variables:
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | Neon's **pooled** connection string |
+| `JWT_SECRET` | a long random string, e.g. `python -c "import secrets; print(secrets.token_hex(32))"` |
+| `GROQ_API_KEY` | your Groq key |
+
+Tables are created on first start. Optional: `DAILY_TRIAGE_LIMIT` (default 25), `DEMO_DAILY_TRIAGE_LIMIT` (8), `DEMO_TTL_HOURS` (24).
+
 ## How it works
 
 ```mermaid
@@ -117,7 +163,7 @@ Requires Python 3.11+ and `make`.
 git clone https://github.com/ShaikRiazUrRahman05/SupportAgentEval.git
 cd SupportAgentEval
 python3 -m venv .venv && source .venv/bin/activate
-make setup
+make setup          # all dependencies (requirements-full.txt; requirements.txt is just the web app's runtime)
 make test
 ```
 
@@ -160,6 +206,9 @@ src/agent/      rules, retrieval, LLM steps, router
 src/baselines/  B0 and B1
 src/llm/        LLM client with caching and retries
 src/eval/       scoring, judge, ratings, agreement, analysis
+server/         the web app's API: FastAPI, SQLAlchemy models, auth, routes
+web/            the web app's frontend (React + Vite + Tailwind)
+asgi.py         production entry point (API + built frontend)
 app/            Streamlit apps for labelling and rating
 prompts/        prompts for classifying, drafting and judging
 docs/           policy, labelling guide, results

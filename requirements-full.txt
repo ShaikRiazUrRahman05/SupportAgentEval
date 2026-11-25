@@ -1,0 +1,19 @@
+# Full pipeline: data, intent discovery, retrieval, evaluation, labelling apps and tests.
+# (requirements.txt holds only the web app's runtime dependencies; it is included here.)
+-r requirements.txt
+uvicorn>=0.30,<1      # local web server
+httpx>=0.27            # FastAPI test client
+# Phase 1: data pipeline
+pandas>=3.0,<4
+pyarrow>=26,<27
+PyYAML>=6.0,<7
+fast-langdetect>=1.0,<2   # uses its bundled offline "lite" fastText model; no download
+pytest>=9,<10
+# Phase 2: intent discovery
+scikit-learn>=1.6,<2      # TF-IDF, NMF, KMeans, HDBSCAN, agreement metrics
+umap-learn>=0.5.7,<0.6
+sentence-transformers>=5.4,<6   # API-stable 5.x line; all-MiniLM-L6-v2 embeddings; installs PyTorch (CPU is fine)
+# Phase 3: labelling app
+streamlit>=1.40,<2
+# Phase 4: agent
+requests>=2.32,<3

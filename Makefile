@@ -1,10 +1,10 @@
 # Run from the repo root with the virtual environment active:  source .venv/bin/activate
 PY ?= python
 
-.PHONY: setup data test profile clean intents intents-tfidf intents-embed intents-report sample label index index-tfidf smoke run-dev baselines-dev check-golden check-dev run-golden baselines-golden score-dev score-golden judge-smoke judge-golden rating-sample rate agreement self-agreement judge-v2 analysis
+.PHONY: setup data test profile clean intents intents-tfidf intents-embed intents-report sample label index index-tfidf smoke run-dev baselines-dev check-golden check-dev run-golden baselines-golden score-dev score-golden judge-smoke judge-golden rating-sample rate agreement self-agreement judge-v2 analysis web-data web-samples app-api app-web app-build
 
-setup:            ## install dependencies (version ranges in requirements.txt)
-	$(PY) -m pip install -r requirements.txt
+setup:            ## install the full pipeline's dependencies (requirements.txt is only the live demo API's)
+	$(PY) -m pip install -r requirements-full.txt
 
 data:             ## Phase 1: brand extract -> cleaned, masked, time-split cases + docs/data_report.md
 	$(PY) -m src.data.build --config configs/default.yaml
@@ -95,6 +95,21 @@ judge-v2:         ## Phase 5: stricter judge v2 on your rated drafts; agreement 
 
 analysis:         ## Phase 5: paired agent-vs-B2 test, human-rated quality per system, false-escalation breakdown
 	$(PY) -m src.eval.analysis
+
+web-data:         ## Website: export the committed results to web/src/data/site.json
+	$(PY) scripts/export_web_data.py
+
+web-samples:      ## Web app: pick demo-inbox sample tickets from the golden run -> server/samples.json
+	$(PY) scripts/export_samples.py
+
+app-api:          ## Web app: API on http://localhost:3001 with auto-reload (SQLite local.db; DEMO_PROVIDER=mock for no key)
+	$(PY) -m uvicorn asgi:app --reload --port 3001
+
+app-web:          ## Web app: frontend dev server on http://localhost:5173 (run app-api in another terminal)
+	cd web && npm install && npm run dev
+
+app-build:        ## Web app: production build into web/dist (then `uvicorn asgi:app` serves API + site together)
+	cd web && npm ci && npm run build
 
 clean:            ## remove generated data (raw extracts are kept)
 	rm -rf data/processed/*

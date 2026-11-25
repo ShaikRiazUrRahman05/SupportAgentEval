@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "cd web && npm ci && npm run build",
+  "functions": {
+    "asgi.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{web/node_modules/**,web/src/**,data/**,cache/**,tests/**,app/**,scripts/**,.github/**,docs/results_*,docs/analysis_*,docs/judge_*,docs/self_*,docs/data_report.md,docs/intent_discovery.md}"
+    }
+  }
+}
